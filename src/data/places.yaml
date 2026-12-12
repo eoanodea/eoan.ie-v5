@@ -1,142 +1,127 @@
-- {
-    id: dublin-1,
-    city: Dublin,
-    country: Ireland,
-    lat: 53.35,
-    lng: -6.26,
-    from: "1997",
-    to: "2016-08",
-    note: Grew up,
-    went to school,
-    first jobs.,
-  }
-- {
-    id: glasgow,
-    city: Glasgow,
-    country: United Kingdom,
-    lat: 55.86,
-    lng: -4.25,
-    from: "2016-08",
-    to: "2017-01",
-    note: City operations expert at Uber.,
-  }
-- {
-    id: london,
-    city: London,
-    country: United Kingdom,
-    lat: 51.51,
-    lng: -0.13,
-    from: "2017-01",
-    to: "2017-05",
-    note: Account manager at Bright Network.,
-  }
-- {
-    id: dublin-2,
-    city: Dublin,
-    country: Ireland,
-    lat: 53.35,
-    lng: -6.26,
-    from: "2017-05",
-    to: "2018-09",
-    note: Started a BSc in Creative Computing at IADT.,
-  }
-- {
-    id: stuttgart,
-    city: Stuttgart,
-    country: Germany,
-    lat: 48.78,
-    lng: 9.18,
-    from: "2018-09",
-    to: "2019-08",
-    note: "Erasmus year at Hochschule der Medien: app design and development.",
-  }
-- {
-    id: dublin-3,
-    city: Dublin,
-    country: Ireland,
-    lat: 53.35,
-    lng: -6.26,
-    from: "2019-08",
-    to: "2020-06",
-    note: Third year at IADT.,
-  }
-- {
-    id: munich,
-    city: Munich,
-    country: Germany,
-    lat: 48.14,
-    lng: 11.58,
-    from: "2020-06",
-    to: "2020-08",
-    note: COVID moved everything online; kept studying remotely.,
-  }
-- {
-    id: darmstadt,
-    city: Darmstadt,
-    country: Germany,
-    lat: 49.87,
-    lng: 8.65,
-    from: "2020-09",
-    to: "2020-11",
-    note: Bachelor's continued online.,
-  }
-- {
-    id: salzburg,
-    city: Salzburg,
-    country: Austria,
-    lat: 47.8,
-    lng: 13.04,
-    from: "2020-11",
-    to: "2021-07",
-    note: Finished the bachelor's and graduated,
-    remotely.,
-  }
-- {
-    id: amsterdam-1,
-    city: Amsterdam,
-    country: Netherlands,
-    lat: 52.37,
-    lng: 4.9,
-    from: "2021-09",
-    to: "2022-08",
-    note: MSc Software Engineering & Green IT at Vrije Universiteit.,
-  }
-- {
-    id: laquila-1,
-    city: "L'Aquila",
-    country: Italy,
-    lat: 42.35,
-    lng: 13.4,
-    from: "2022-09",
-    to: "2023-07",
-    note: Double-degree year; started a thesis on sustainable microservices.,
-  }
-- {
-    id: amsterdam-2,
-    city: Amsterdam,
-    country: Netherlands,
-    lat: 52.37,
-    lng: 4.9,
-    from: "2023-09",
-    to: "2024-08",
-    note: Finished the MSc; taught web development at Le Wagon.,
-  }
-- {
-    id: laquila-2,
-    city: "L'Aquila",
-    country: Italy,
-    lat: 42.35,
-    lng: 13.4,
-    from: "2024-09",
-    to: "2026-10",
-    note: "Joint PhD between L'Aquila and Groningen begins.",
-  }
-- {
-    id: groningen,
-    city: Groningen,
-    country: Netherlands,
-    lat: 53.22,
-    lng: 6.57,
-    from: "2026-11",
-    note: Second half of the joint PhD.,
-  }
+# Places lived, in order. Rendered on /about/ as a list and a scroll-driven map.
+# Keep notes quoted: unquoted commas inside YAML flow maps split the value.
+
+- id: dublin-1
+  city: Dublin
+  country: Ireland
+  lat: 53.35
+  lng: -6.26
+  from: "1997"
+  to: "2016-08"
+  note: "Grew up, went to school, first jobs."
+
+- id: glasgow
+  city: Glasgow
+  country: United Kingdom
+  lat: 55.86
+  lng: -4.25
+  from: "2016-08"
+  to: "2017-01"
+  note: "City operations expert at Uber."
+
+- id: london
+  city: London
+  country: United Kingdom
+  lat: 51.51
+  lng: -0.13
+  from: "2017-01"
+  to: "2017-05"
+  note: "Account manager at Bright Network."
+
+- id: dublin-2
+  city: Dublin
+  country: Ireland
+  lat: 53.35
+  lng: -6.26
+  from: "2017-05"
+  to: "2018-09"
+  note: "Started a BSc in Creative Computing at IADT."
+
+- id: stuttgart
+  city: Stuttgart
+  country: Germany
+  lat: 48.78
+  lng: 9.18
+  from: "2018-09"
+  to: "2019-08"
+  note: "Erasmus year at Hochschule der Medien: app design and development."
+
+- id: dublin-3
+  city: Dublin
+  country: Ireland
+  lat: 53.35
+  lng: -6.26
+  from: "2019-08"
+  to: "2020-06"
+  note: "Third year at IADT."
+
+- id: munich
+  city: Munich
+  country: Germany
+  lat: 48.14
+  lng: 11.58
+  from: "2020-06"
+  to: "2020-08"
+  note: "COVID moved everything online; kept studying remotely."
+
+- id: darmstadt
+  city: Darmstadt
+  country: Germany
+  lat: 49.87
+  lng: 8.65
+  from: "2020-09"
+  to: "2020-11"
+  note: "Bachelor's continued online."
+
+- id: salzburg
+  city: Salzburg
+  country: Austria
+  lat: 47.8
+  lng: 13.04
+  from: "2020-11"
+  to: "2021-07"
+  note: "Finished the bachelor's and graduated, remotely."
+
+- id: amsterdam-1
+  city: Amsterdam
+  country: Netherlands
+  lat: 52.37
+  lng: 4.9
+  from: "2021-09"
+  to: "2022-08"
+  note: "MSc Software Engineering & Green IT at Vrije Universiteit."
+
+- id: laquila-1
+  city: "L'Aquila"
+  country: Italy
+  lat: 42.35
+  lng: 13.4
+  from: "2022-09"
+  to: "2023-07"
+  note: "Double-degree year; started a thesis on sustainable microservices."
+
+- id: amsterdam-2
+  city: Amsterdam
+  country: Netherlands
+  lat: 52.37
+  lng: 4.9
+  from: "2023-09"
+  to: "2024-08"
+  note: "Finished the MSc; taught web development at Le Wagon."
+
+- id: laquila-2
+  city: "L'Aquila"
+  country: Italy
+  lat: 42.35
+  lng: 13.4
+  from: "2024-09"
+  to: "2026-10"
+  note: "Joint PhD between L'Aquila and Groningen begins."
+
+- id: groningen
+  city: Groningen
+  country: Netherlands
+  lat: 53.22
+  lng: 6.57
+  from: "2026-11"
+  note: "Second half of the joint PhD."
