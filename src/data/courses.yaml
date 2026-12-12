@@ -1,0 +1,84 @@
+- {
+    id: rug-ebse,
+    title: Evidence-based Software Engineering,
+    organisation: University of Groningen,
+    kind: academic,
+    role: Teaching assistant,
+    level: MSc,
+    start: "2026-10",
+    topics: "Empirical evaluation, research questions, controlled experiments, data analysis, research writing",
+  }
+- {
+    id: univaq-sa,
+    title: Software Architecture,
+    organisation: "Università dell'Aquila",
+    kind: academic,
+    role: Lecturer,
+    level: MSc,
+    start: "2024-11",
+    topics: "Designing microservices, Kubernetes, Apache Kafka, design decisions, patterns and tactics",
+  }
+- {
+    id: vu-sd,
+    title: Software Design,
+    organisation: Vrije Universiteit Amsterdam,
+    kind: academic,
+    role: Teaching assistant,
+    level: BSc,
+    start: "2024-02",
+    end: "2024-03",
+    topics: "Version control, Java, Spring, grading",
+  }
+- {
+    id: iadt-wdd,
+    title: Web Design & Development,
+    organisation: IADT,
+    kind: academic,
+    role: Associate lecturer,
+    level: BSc,
+    start: "2022-01",
+    end: "2024-01",
+    topics: "January modules, 2022 to 2024",
+  }
+- {
+    id: nextu-wdd,
+    title: Web Design & Development,
+    organisation: Next-U,
+    kind: academic,
+    role: Guest lecturer,
+    level: BSc,
+    start: "2022-11",
+    end: "2022-11",
+  }
+- {
+    id: lewagon,
+    title: Web technologies bootcamp,
+    organisation: Le Wagon Amsterdam,
+    kind: industry,
+    role: Lecturer,
+    level: Bootcamp,
+    start: "2023-09",
+    end: "2025-08",
+    topics: "Ruby, SQL, Rails, React, version control, deployment and DevOps, AI integration and implementation, MVP development, project management",
+  }
+- {
+    id: bright-network,
+    title: Technology Academy,
+    organisation: Bright Network,
+    kind: industry,
+    role: Software engineering trainer,
+    level: Bootcamp,
+    start: "2022-09",
+    end: "2023-02",
+    topics: "Spring, React, databases, version control, scripting and Bash, projects",
+  }
+- {
+    id: bfei,
+    title: Web technologies and mathematics,
+    organisation: BFEI,
+    kind: academic,
+    role: Tutor,
+    level: Pre-bachelor,
+    start: "2020-11",
+    end: "2022-10",
+  }

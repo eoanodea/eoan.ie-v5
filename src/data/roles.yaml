@@ -1,0 +1,30 @@
+- id: phd
+  organisation: University of Groningen & Università dell'Aquila
+  title: Joint PhD researcher, software sustainability
+  kind: position
+  start: "2024-09"
+  inStrip: false
+  inHero: false
+- id: web-space
+  organisation: Web Space
+  url: https://web-space.ie
+  title: Founder and director
+  kind: industry
+  start: "2016"
+  summary: A lean technical team building high-performance WordPress systems and scalable MVPs.
+  inStrip: true
+  inHero: false
+- id: gsf-sci-web
+  organisation: Green Software Foundation
+  title: SCI for Web working group member
+  kind: service
+  start: "2026-01"
+  inStrip: true
+  inHero: true
+- id: ecsa-pc-2027
+  organisation: ECSA 2027
+  title: Programme committee member
+  kind: service
+  start: "2027"
+  inStrip: true
+  inHero: true

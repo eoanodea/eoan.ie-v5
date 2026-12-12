@@ -1,0 +1,50 @@
+---
+import { getCollection } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import { formatPartialDate } from "~/lib/content";
+
+const places = await getCollection("places");
+const cities = new Set(places.map((p) => p.data.city)).size;
+const countries = new Set(places.map((p) => p.data.country)).size;
+---
+
+<Base title="About">
+  <h1>About</h1>
+  <p>
+    I'm a PhD researcher in software sustainability, on a joint PhD between Università dell'Aquila
+    and the University of Groningen. I measure where microservice systems spend energy and how
+    architecture decisions change that.
+  </p>
+  <p>
+    I came to research from industry. In 2016 I founded Web Space, a lean technical team building
+    high-performance WordPress systems and scalable MVPs, which I still direct.
+  </p>
+
+  <section>
+    <h2>
+      {cities} cities, {countries} countries
+    </h2>
+    <!-- TODO: sticky SVG map that follows the active stop (see design canvas, artboard H). -->
+    <ol class="list">
+      {places.map((p) => (
+        <li>
+          <strong>{p.data.city}</strong>{" "}
+          <span class="muted">
+            {formatPartialDate(p.data.from)} – {p.data.to ? formatPartialDate(p.data.to) : "now"}
+          </span>
+          <p>{p.data.note}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .muted {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  li p {
+    margin: 4px 0 0;
+  }
+</style>

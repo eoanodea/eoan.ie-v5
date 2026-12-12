@@ -1,0 +1,16 @@
+- id: measuring-energy
+  title: Measuring energy
+  blurb: Finding where microservice systems actually spend energy, service by service.
+  order: 1
+- id: architecture-decisions
+  title: Architecture decisions
+  blurb: What monolith vs microservices, granularity and tactics mean for the energy bill.
+  order: 2
+- id: green-operations
+  title: Green operations
+  blurb: Carbon- and performance-aware autoscaling for systems in production.
+  order: 3
+- id: energy-smells
+  title: Energy smells
+  blurb: Spotting and refactoring the antipatterns that quietly waste energy.
+  order: 4

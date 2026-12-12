@@ -1,0 +1,113 @@
+---
+import "~/styles/global.css";
+import { profile } from "~/data/profile";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = "Eoan O'Dea: researcher in software sustainability." } = Astro.props;
+const fullTitle = title
+  ? `${title} · ${profile.name}`
+  : `${profile.name} · Software sustainability`;
+const nav = [
+  ["/research/", "Research"],
+  ["/projects/", "Projects"],
+  ["/talks/", "Talks"],
+  ["/teaching/", "Teaching"],
+  ["/about/", "About"],
+] as const;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="container site-header">
+      <a href="/" class="wordmark">
+        eoan.
+      </a>
+      <nav aria-label="Main">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
+            {label}
+          </a>
+        ))}
+        <a href="/contact/" class="cta">
+          Contact
+        </a>
+      </nav>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="container site-footer">
+      <span>
+        © {profile.name} · <a href={profile.links.orcid}>ORCID</a> ·
+        <a href={profile.links.github}>GitHub</a>
+      </span>
+      <span>No tracking</span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 28px;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    align-items: center;
+    font-size: 15px;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav a[aria-current="page"] {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+  nav .cta {
+    color: var(--bg);
+    background: var(--ink);
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 80px;
+    padding-block: 24px 40px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>

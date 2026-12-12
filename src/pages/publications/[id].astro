@@ -1,0 +1,150 @@
+---
+import { render } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import { getPublications, type PublicationView } from "~/lib/content";
+import { toBibtex } from "~/lib/bibtex";
+
+export async function getStaticPaths(): Promise<
+  { params: { id: string }; props: { pub: PublicationView } }[]
+> {
+  const pubs = await getPublications();
+  return pubs.map((pub) => ({ params: { id: pub.id }, props: { pub } }));
+}
+
+interface Props {
+  pub: PublicationView;
+}
+
+const { pub } = Astro.props;
+const { data, note } = pub;
+const Explainer = note ? (await render(note)).Content : undefined;
+---
+
+<Base title={data.title} description={note?.data.tldr ?? data.title}>
+  <article>
+    <header>
+      <a href="/research/">← Research</a>
+      <p>
+        <span class="chip">
+          {data.venue} {data.year}
+        </span>
+      </p>
+      <h1>{data.title}</h1>
+      {note?.data.tldr && <p class="tldr">{note.data.tldr}</p>}
+    </header>
+
+    <div class="layout">
+      <aside>
+        <dl>
+          <dt>Authors</dt>
+          <dd>{data.authors.join(", ")}</dd>
+          <dt>Published</dt>
+          <dd>
+            {data.venue}, {data.year}
+          </dd>
+          {data.doi && (
+            <>
+              <dt>DOI</dt>
+              <dd>
+                <a href={data.url}>{data.doi}</a>
+              </dd>
+            </>
+          )}
+        </dl>
+        <p class="links">
+          {data.pdfUrl && <a href={data.pdfUrl}>PDF</a>}
+          {data.preprintUrl && <a href={data.preprintUrl}>Preprint</a>}
+          {note?.data.code && <a href={note.data.code}>Code</a>}
+          {note?.data.slides && <a href={note.data.slides}>Slides</a>}
+          {note?.data.video && <a href={note.data.video}>Video</a>}
+        </p>
+        <details>
+          <summary>Cite</summary>
+          <pre>{toBibtex(data)}</pre>
+        </details>
+        {pub.themes.length > 0 && (
+          <p>
+            {pub.themes.map((t) => (
+              <a href={`/research/?theme=${t.id}`}>{t.data.title}</a>
+            ))}
+          </p>
+        )}
+        {(pub.talks.length > 0 || pub.projects.length > 0 || pub.posts.length > 0) && (
+          <section>
+            <h2 class="eyebrow">Related</h2>
+            <ul>
+              {pub.talks.map((t) => (
+                <li>
+                  Talk · <a href="/talks/">{t.data.title}</a>
+                </li>
+              ))}
+              {pub.projects.map((p) => (
+                <li>
+                  Project · <a href="/projects/">{p.data.title}</a>
+                </li>
+              ))}
+              {pub.posts.map((p) => (
+                <li>
+                  Note · <a href={`/notes/${p.id}/`}>{p.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </aside>
+      <div class="prose">{Explainer && <Explainer />}</div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    max-width: 22ch;
+  }
+  .tldr {
+    font-size: 21px;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 40px;
+  }
+  aside {
+    flex: 0 1 260px;
+    font-size: 14px;
+  }
+  dt {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  dd {
+    margin: 4px 0 0;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  pre {
+    white-space: pre-wrap;
+    font-size: 12px;
+    background: var(--surface);
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .prose {
+    flex: 1 1 560px;
+    max-width: 720px;
+    font-size: 18px;
+    line-height: 1.75;
+  }
+</style>

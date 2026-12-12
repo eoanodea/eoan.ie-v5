@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import { formatPeriod } from "~/lib/content";
+
+const courses = (await getCollection("courses")).sort((a, b) =>
+  b.data.start.localeCompare(a.data.start),
+);
+---
+
+<Base title="Teaching">
+  <h1>Teaching</h1>
+  <p class="lead">
+    Since 2020 I've taught everyone from pre-bachelor students to MSc cohorts and career-changers in
+    coding bootcamps: web fundamentals through to microservices, Kubernetes and empirical research
+    methods.
+  </p>
+  <ul class="list">
+    {courses.map((c) => (
+      <li>
+        <span class="when">{formatPeriod(c.data.start, c.data.end)}</span>
+        <div>
+          <strong>{c.data.title}</strong>
+          <p>
+            {c.data.organisation} · {c.data.role}
+          </p>
+          {c.data.topics && <p class="topics">{c.data.topics}</p>}
+        </div>
+        <span>
+          <span class="chip">{c.data.kind === "academic" ? "Academic" : "Industry"}</span>{" "}
+          <span class="chip outline">{c.data.level}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .lead {
+    font-size: 18px;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 8px 32px;
+  }
+  li p {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+  }
+  .when,
+  .topics {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .outline {
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

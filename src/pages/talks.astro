@@ -1,0 +1,50 @@
+---
+import Base from "~/layouts/Base.astro";
+import { getTalks, isUpcoming } from "~/lib/content";
+
+const talks = await getTalks();
+const upcoming = talks.filter((t) => isUpcoming(t)).reverse();
+const past = talks.filter((t) => !isUpcoming(t));
+const fmt = new Intl.DateTimeFormat("en-IE", { month: "short", year: "numeric" });
+---
+
+<Base title="Talks">
+  <h1>Talks</h1>
+  {upcoming.length > 0 && (
+    <section>
+      <h2>Upcoming</h2>
+      <ul class="list">
+        {upcoming.map((t) => (
+          <li>
+            <strong>{t.data.title}</strong> · {t.data.event}, {t.data.city} ·{" "}
+            {fmt.format(t.data.date)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <section>
+    <h2>Past talks</h2>
+    {past.length === 0 && <p>Nothing listed yet.</p>}
+    <ul class="list">
+      {past.map((t) => (
+        <li>
+          <strong>{t.data.title}</strong> · {t.data.event}, {t.data.city} ·{" "}
+          {fmt.format(t.data.date)}
+          {t.data.slides && (
+            <>
+              {" "}
+              · <a href={t.data.slides}>Slides</a>
+            </>
+          )}
+          {t.data.video && (
+            <>
+              {" "}
+              · <a href={t.data.video}>Video</a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

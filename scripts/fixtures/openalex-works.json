@@ -1,0 +1,297 @@
+{
+ "results": [
+  {
+   "id": "https://openalex.org/W7170976634",
+   "doi": "https://doi.org/10.1109/icsa66085.2026.00033",
+   "display_name": "LLMs for Architectural Refactoring: An Exploratory Study on Monoliths to Microservices",
+   "type": "conference-paper",
+   "publication_date": "2026-06-01",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1109/icsa66085.2026.00033",
+    "pdf_url": null,
+    "source": {
+     "display_name": "IEEE International Conference on Software Architecture (ICSA)",
+     "type": "conference"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Aneesh Sambu",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roberta Capuano",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Karthik Vaidhyanathan",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Henry Muccini",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7197050082",
+   "doi": "https://doi.org/10.48550/arxiv.2608.04070",
+   "display_name": "Energy Efficiency in Microservice Architectures: A Systematic Literature Review",
+   "type": "review",
+   "publication_date": "2026-08-04",
+   "primary_location": {
+    "landing_page_url": "https://arxiv.org/abs/2608.04070",
+    "pdf_url": "https://arxiv.org/pdf/2608.04070",
+    "source": {
+     "display_name": "arXiv",
+     "type": "repository"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roberta Capuano",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Paris Avgeriou",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Henry Muccini",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4410886998",
+   "doi": "https://doi.org/10.1109/icsa-c65153.2025.00031",
+   "display_name": "A Measurement-Driven Approach to Enhancing Sustainability in Microservice Architectures",
+   "type": "conference-paper",
+   "publication_date": "2025-03-31",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1109/icsa-c65153.2025.00031",
+    "pdf_url": null,
+    "source": {
+     "display_name": "IEEE International Conference on Software Architecture Companion (ICSA-C)",
+     "type": "conference"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4413836774",
+   "doi": "https://doi.org/10.1007/978-3-032-02138-0_17",
+   "display_name": "A Comparative Analysis of Monolith vs Microservices Energy Consumption",
+   "type": "conference-paper",
+   "publication_date": "2025-08-20",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1007/978-3-032-02138-0_17",
+    "pdf_url": null,
+    "source": {
+     "display_name": "Lecture notes in computer science",
+     "type": "book series"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Roberta Capuano",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Henry Muccini",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7170835289",
+   "doi": "https://doi.org/10.1109/icsa66085.2026.00032",
+   "display_name": "Green Autoscaler for Performance Aware Microservices: a Machine Learning Approach",
+   "type": "conference-paper",
+   "publication_date": "2026-06-01",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.1109/icsa66085.2026.00032",
+    "pdf_url": null,
+    "source": {
+     "display_name": "IEEE International Conference on Software Architecture (ICSA)",
+     "type": "conference"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Thanh-Phuc Tran",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Abhinandan Roul",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ishara Galbokka Hewage",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mahira Ibnath Joytu",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roberta Capuano",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Rafiullah Omar",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Hergys Rexha",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Sébastien Lafond",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Henry Muccini",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7223295588",
+   "doi": "https://doi.org/10.2139/ssrn.7661833",
+   "display_name": "Green Microservices: a Practitioners Perspective",
+   "type": "preprint",
+   "publication_date": "2026-01-01",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.2139/ssrn.7661833",
+    "pdf_url": null,
+    "source": {
+     "display_name": "SSRN Electronic Journal",
+     "type": "repository"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Roberta Capuano",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Verena Majuntke",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Paris Avgeriou",
+      "orcid": null
+     }
+    },
+    {
+     "author": {
+      "display_name": "Henry Muccini",
+      "orcid": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W7204777221",
+   "doi": "https://doi.org/10.5281/zenodo.22200809",
+   "display_name": "Replication Package — Green Microservices in Industries",
+   "type": "dataset",
+   "publication_date": "2026-08-31",
+   "primary_location": {
+    "landing_page_url": "https://doi.org/10.5281/zenodo.22200809",
+    "pdf_url": null,
+    "source": {
+     "display_name": "Zenodo",
+     "type": "repository"
+    }
+   },
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Eoan O'Dea",
+      "orcid": "https://orcid.org/0009-0009-0469-1092"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "id": "energy-efficiency-in-microservice-architectures-a-systematic",
+    "openalexId": "W7197050082",
+    "doi": "10.48550/arxiv.2608.04070",
+    "title": "Energy Efficiency in Microservice Architectures: A Systematic Literature Review",
+    "authors": [
+      "Eoan O'Dea",
+      "Roberta Capuano",
+      "Paris Avgeriou",
+      "Henry Muccini"
+    ],
+    "date": "2026-08-04",
+    "year": 2026,
+    "type": "review",
+    "venue": "arXiv",
+    "venueType": "repository",
+    "url": "https://doi.org/10.48550/arxiv.2608.04070",
+    "pdfUrl": "https://arxiv.org/pdf/2608.04070",
+    "preprintUrl": null
+  },
+  {
+    "id": "green-autoscaler-for-performance-aware-microservices-a-machine",
+    "openalexId": "W7170835289",
+    "doi": "10.1109/icsa66085.2026.00032",
+    "title": "Green Autoscaler for Performance Aware Microservices: a Machine Learning Approach",
+    "authors": [
+      "Thanh-Phuc Tran",
+      "Abhinandan Roul",
+      "Ishara Galbokka Hewage",
+      "Mahira Ibnath Joytu",
+      "Roberta Capuano",
+      "Eoan O'Dea",
+      "Rafiullah Omar",
+      "Hergys Rexha",
+      "Sébastien Lafond",
+      "Henry Muccini"
+    ],
+    "date": "2026-06-01",
+    "year": 2026,
+    "type": "conference-paper",
+    "venue": "IEEE International Conference on Software Architecture (ICSA)",
+    "venueType": "conference",
+    "url": "https://doi.org/10.1109/icsa66085.2026.00032",
+    "pdfUrl": null,
+    "preprintUrl": null
+  },
+  {
+    "id": "llms-for-architectural-refactoring-an-exploratory-study-on-monoliths",
+    "openalexId": "W7170976634",
+    "doi": "10.1109/icsa66085.2026.00033",
+    "title": "LLMs for Architectural Refactoring: An Exploratory Study on Monoliths to Microservices",
+    "authors": [
+      "Aneesh Sambu",
+      "Roberta Capuano",
+      "Eoan O'Dea",
+      "Karthik Vaidhyanathan",
+      "Henry Muccini"
+    ],
+    "date": "2026-06-01",
+    "year": 2026,
+    "type": "conference-paper",
+    "venue": "IEEE International Conference on Software Architecture (ICSA)",
+    "venueType": "conference",
+    "url": "https://doi.org/10.1109/icsa66085.2026.00033",
+    "pdfUrl": null,
+    "preprintUrl": null
+  },
+  {
+    "id": "green-microservices-a-practitioners-perspective",
+    "openalexId": "W7223295588",
+    "doi": "10.2139/ssrn.7661833",
+    "title": "Green Microservices: a Practitioners Perspective",
+    "authors": [
+      "Eoan O'Dea",
+      "Roberta Capuano",
+      "Verena Majuntke",
+      "Paris Avgeriou",
+      "Henry Muccini"
+    ],
+    "date": "2026-01-01",
+    "year": 2026,
+    "type": "preprint",
+    "venue": "SSRN Electronic Journal",
+    "venueType": "repository",
+    "url": "https://doi.org/10.2139/ssrn.7661833",
+    "pdfUrl": null,
+    "preprintUrl": null
+  },
+  {
+    "id": "a-comparative-analysis-of-monolith-vs-microservices-energy-consumption",
+    "openalexId": "W4413836774",
+    "doi": "10.1007/978-3-032-02138-0_17",
+    "title": "A Comparative Analysis of Monolith vs Microservices Energy Consumption",
+    "authors": [
+      "Roberta Capuano",
+      "Eoan O'Dea",
+      "Henry Muccini"
+    ],
+    "date": "2025-08-20",
+    "year": 2025,
+    "type": "conference-paper",
+    "venue": "Lecture notes in computer science",
+    "venueType": "book series",
+    "url": "https://doi.org/10.1007/978-3-032-02138-0_17",
+    "pdfUrl": null,
+    "preprintUrl": null
+  },
+  {
+    "id": "a-measurement-driven-approach-to-enhancing-sustainability-in",
+    "openalexId": "W4410886998",
+    "doi": "10.1109/icsa-c65153.2025.00031",
+    "title": "A Measurement-Driven Approach to Enhancing Sustainability in Microservice Architectures",
+    "authors": [
+      "Eoan O'Dea"
+    ],
+    "date": "2025-03-31",
+    "year": 2025,
+    "type": "conference-paper",
+    "venue": "IEEE International Conference on Software Architecture Companion (ICSA-C)",
+    "venueType": "conference",
+    "url": "https://doi.org/10.1109/icsa-c65153.2025.00031",
+    "pdfUrl": null,
+    "preprintUrl": null
+  }
+]

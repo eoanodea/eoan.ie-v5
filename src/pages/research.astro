@@ -1,0 +1,131 @@
+---
+import Base from "~/layouts/Base.astro";
+import { getPosts, getPublications, getThemes } from "~/lib/content";
+
+const [pubs, posts, themes] = await Promise.all([getPublications(), getPosts(), getThemes()]);
+const items = [
+  ...pubs.map((p) => ({
+    kind: "paper",
+    href: `/publications/${p.id}/`,
+    title: p.data.title,
+    meta: `${p.data.authors.join(", ")} · ${p.data.venue}`,
+    date: p.data.date,
+    themes: p.themes.map((t) => t.id),
+    explainer: Boolean(p.note?.body),
+  })),
+  ...posts.map((p) => ({
+    kind: "note",
+    href: `/notes/${p.id}/`,
+    title: p.data.title,
+    meta: p.data.summary,
+    date: p.data.date.toISOString().slice(0, 10),
+    themes: p.data.themes.map((t) => t.id),
+    explainer: false,
+  })),
+].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<Base title="Research">
+  <h1>Research</h1>
+  <p>Papers and notes on measuring and reducing the energy use of software systems.</p>
+  <p>
+    <a href="/publications.bib">BibTeX (all)</a>
+  </p>
+
+  <fieldset class="filters" data-filters hidden>
+    <legend class="visually-hidden">Filter by theme</legend>
+    <button type="button" data-theme="" aria-pressed="true">
+      All
+    </button>
+    {themes.map((t) => (
+      <button type="button" data-theme={t.id} aria-pressed="false">
+        {t.data.title}
+      </button>
+    ))}
+  </fieldset>
+
+  <ul class="list" data-items>
+    {items.map((item) => (
+      <li data-themes={item.themes.join(" ")}>
+        <span class="year">{item.date.slice(0, 4)}</span>
+        <a href={item.href}>{item.title}</a>
+        <span class="meta">{item.meta}</span>
+        <span class="chip">{item.kind === "paper" ? "Paper" : "Note"}</span>
+        {item.explainer && <span class="chip dark">Explainer</span>}
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<script>
+  const fieldset = document.querySelector<HTMLFieldSetElement>("[data-filters]");
+  const rows = document.querySelectorAll<HTMLLIElement>("[data-items] > li");
+  if (fieldset) {
+    fieldset.hidden = false;
+    const apply = (theme: string): void => {
+      for (const b of fieldset.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b.dataset["theme"] === theme));
+      }
+      for (const row of rows) {
+        const themes = (row.dataset["themes"] ?? "").split(" ");
+        row.hidden = theme !== "" && !themes.includes(theme);
+      }
+    };
+    fieldset.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("button");
+      if (button) apply(button.dataset["theme"] ?? "");
+    });
+    apply(new URLSearchParams(location.search).get("theme") ?? "");
+  }
+</script>
+
+<style>
+  .filters {
+    border: 0;
+    padding: 0;
+    margin: 24px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  li {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 4px 20px;
+  }
+  li a {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .meta {
+    grid-column: 2;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .year {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+  .dark {
+    background: var(--ink);
+    color: var(--bg);
+  }
+</style>
