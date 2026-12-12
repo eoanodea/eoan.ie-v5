@@ -75,7 +75,7 @@ const Explainer = note ? (await render(note)).Content : undefined;
             <ul>
               {pub.talks.map((t) => (
                 <li>
-                  Talk · <a href="/talks/">{t.data.title}</a>
+                  Talk · <a href={`/talks/${t.id}/`}>{t.data.title}</a>
                 </li>
               ))}
               {pub.projects.map((p) => (

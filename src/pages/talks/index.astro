@@ -1,50 +1,77 @@
 ---
 import Base from "~/layouts/Base.astro";
-import { getTalks, isUpcoming } from "~/lib/content";
+import Cover from "~/components/Cover.astro";
+import { getTalks, isUpcoming, type Talk } from "~/lib/content";
 
 const talks = await getTalks();
 const upcoming = talks.filter((t) => isUpcoming(t)).reverse();
 const past = talks.filter((t) => !isUpcoming(t));
 const fmt = new Intl.DateTimeFormat("en-IE", { month: "short", year: "numeric" });
+const sections: { heading: string; items: Talk[] }[] = [
+  { heading: "Upcoming", items: upcoming },
+  { heading: "Past talks", items: past },
+];
 ---
 
 <Base title="Talks">
   <h1>Talks</h1>
-  {upcoming.length > 0 && (
-    <section>
-      <h2>Upcoming</h2>
-      <ul class="list">
-        {upcoming.map((t) => (
-          <li>
-            <strong>{t.data.title}</strong> · {t.data.event}, {t.data.city} ·{" "}
-            {fmt.format(t.data.date)}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-  <section>
-    <h2>Past talks</h2>
-    {past.length === 0 && <p>Nothing listed yet.</p>}
-    <ul class="list">
-      {past.map((t) => (
-        <li>
-          <strong>{t.data.title}</strong> · {t.data.event}, {t.data.city} ·{" "}
-          {fmt.format(t.data.date)}
-          {t.data.slides && (
-            <>
-              {" "}
-              · <a href={t.data.slides}>Slides</a>
-            </>
-          )}
-          {t.data.video && (
-            <>
-              {" "}
-              · <a href={t.data.video}>Video</a>
-            </>
-          )}
-        </li>
-      ))}
-    </ul>
-  </section>
+  {talks.length === 0 && <p>Nothing listed yet.</p>}
+  {sections
+    .filter((s) => s.items.length > 0)
+    .map((s) => (
+      <section>
+        <h2>{s.heading}</h2>
+        <ul class="list">
+          {s.items.map((t) => (
+            <li>
+              <a class="talk" href={`/talks/${t.id}/`}>
+                <Cover
+                  image={t.data.image}
+                  alt={t.data.imageAlt}
+                  label={t.data.event}
+                  width={320}
+                  ratio="4 / 3"
+                />
+                <span>
+                  <strong>{t.data.title}</strong>
+                  <span class="meta">
+                    {t.data.event}, {t.data.city} · {fmt.format(t.data.date)}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 </Base>
+
+<style>
+  .talk {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 20px;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+  }
+  .talk:hover strong,
+  .talk:focus-visible strong {
+    text-decoration: underline;
+  }
+  .talk :global(.placeholder) {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .meta {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (max-width: 520px) {
+    .talk {
+      grid-template-columns: 96px 1fr;
+      gap: 14px;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import { render } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import Cover from "~/components/Cover.astro";
+import { getProjects, getPublications, getTalks, getThemes, type Talk } from "~/lib/content";
+
+export async function getStaticPaths(): Promise<
+  { params: { id: string }; props: { talk: Talk } }[]
+> {
+  return (await getTalks()).map((talk) => ({ params: { id: talk.id }, props: { talk } }));
+}
+
+interface Props {
+  talk: Talk;
+}
+
+const { talk } = Astro.props;
+const { data } = talk;
+const { Content } = await render(talk);
+
+const [pubs, projects, themes] = await Promise.all([getPublications(), getProjects(), getThemes()]);
+const dois = new Set(data.publications.map((d) => d.toLowerCase()));
+const papers = pubs.filter((p) => p.data.doi !== null && dois.has(p.data.doi));
+const projectIds = new Set(data.projects.map((p) => p.id));
+const linkedProjects = projects.filter((p) => projectIds.has(p.id));
+const themeIds = new Set(data.themes.map((t) => t.id));
+const linkedThemes = themes.filter((t) => themeIds.has(t.id));
+
+const date = new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "long", year: "numeric" });
+const kindLabel = data.kind.replace("-", " ");
+---
+
+<Base title={data.title} description={`${data.title}, ${data.event}, ${data.city}`}>
+  <article>
+    <header>
+      <a href="/talks/">← Talks</a>
+      <p>
+        <span class="chip">{kindLabel}</span>
+      </p>
+      <h1>{data.title}</h1>
+      <p class="sub">
+        {data.eventUrl ? <a href={data.eventUrl}>{data.event}</a> : data.event} · {data.city} ·{" "}
+        <time datetime={data.date.toISOString().slice(0, 10)}>{date.format(data.date)}</time>
+      </p>
+    </header>
+
+    <Cover image={data.image} alt={data.imageAlt} label={data.event} eager />
+
+    <div class="layout">
+      <aside>
+        <dl>
+          <dt>Event</dt>
+          <dd>{data.eventUrl ? <a href={data.eventUrl}>{data.event}</a> : data.event}</dd>
+          <dt>Where</dt>
+          <dd>{data.city}</dd>
+          {data.audience && (
+            <>
+              <dt>Audience</dt>
+              <dd>{data.audience}</dd>
+            </>
+          )}
+        </dl>
+        {(data.slides !== undefined || data.video !== undefined) && (
+          <p class="links">
+            {data.slides && <a href={data.slides}>Slides</a>}
+            {data.video && <a href={data.video}>Video</a>}
+          </p>
+        )}
+        {linkedThemes.length > 0 && (
+          <p class="links">
+            {linkedThemes.map((t) => (
+              <a href={`/research/?theme=${t.id}`}>{t.data.title}</a>
+            ))}
+          </p>
+        )}
+      </aside>
+
+      <div class="main">
+        <div class="prose">
+          <Content />
+        </div>
+        {(papers.length > 0 || linkedProjects.length > 0) && (
+          <section>
+            <h2 class="eyebrow">Related</h2>
+            <ul class="list">
+              {papers.map((p) => (
+                <li>
+                  <span class="chip">Paper</span>{" "}
+                  <a href={`/publications/${p.id}/`}>{p.data.title}</a>
+                  <span class="meta">
+                    {p.data.venue}, {p.data.year}
+                  </span>
+                </li>
+              ))}
+              {linkedProjects.map((p) => (
+                <li>
+                  <span class="chip">Project</span>{" "}
+                  <a href={`/projects/#${p.id}`}>{p.data.title}</a>
+                  <span class="meta">{p.data.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    max-width: 22ch;
+  }
+  .sub {
+    font-size: 19px;
+    color: var(--ink-2);
+  }
+  .chip {
+    text-transform: capitalize;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    margin-top: 40px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 40px;
+  }
+  aside {
+    flex: 0 1 260px;
+    font-size: 14px;
+  }
+  dt {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  dd {
+    margin: 4px 0 0;
+    text-transform: none;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .main {
+    flex: 1 1 560px;
+    max-width: 720px;
+  }
+  .prose {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+  .meta {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

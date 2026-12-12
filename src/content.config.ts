@@ -1,4 +1,4 @@
-import { defineCollection, reference } from "astro:content";
+import { defineCollection, reference, type SchemaContext } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -6,6 +6,16 @@ import { z } from "astro/zod";
 const partialDate = z.string().regex(/^\d{4}(-\d{2}){0,2}$/, "Use YYYY, YYYY-MM or YYYY-MM-DD");
 const doi = z.string().regex(/^10\.\d{4,9}\/\S+$/i, "Bare DOI, e.g. 10.1109/icsa.2026.33");
 const themes = z.array(reference("themes")).default([]);
+
+/** Optional cover image, co-located with the entry (e.g. `image: ./cover.jpg`). Alt text is required with it. */
+type ImageFn = SchemaContext["image"];
+const cover = (image: ImageFn) => ({
+  image: image().optional(),
+  imageAlt: z.string().optional(),
+});
+const altRequired = (d: { image?: unknown; imageAlt?: string | undefined }): boolean =>
+  d.image === undefined || (d.imageAlt !== undefined && d.imageAlt.trim() !== "");
+const altMessage = { message: "imageAlt is required when image is set", path: ["imageAlt"] };
 
 /** Taxonomy: the only one on the site. */
 const themesCollection = defineCollection({
@@ -53,57 +63,69 @@ const publicationNotes = defineCollection({
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/posts" }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    summary: z.string(),
-    themes,
-    publications: z.array(doi).default([]),
-    projects: z.array(reference("projects")).default([]),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z
+      .object({
+        title: z.string(),
+        date: z.coerce.date(),
+        summary: z.string(),
+        themes,
+        publications: z.array(doi).default([]),
+        projects: z.array(reference("projects")).default([]),
+        draft: z.boolean().default(false),
+        ...cover(image),
+      })
+      .refine(altRequired, altMessage),
 });
 
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/projects" }),
-  schema: z.object({
-    title: z.string(),
-    summary: z.string(),
-    status: z.enum(["active", "done", "archived"]),
-    start: partialDate,
-    end: partialDate.optional(),
-    role: z.string().optional(),
-    links: z
+  schema: ({ image }) =>
+    z
       .object({
-        repo: z.url().optional(),
-        site: z.url().optional(),
-        dataset: z.url().optional(),
+        title: z.string(),
+        summary: z.string(),
+        status: z.enum(["active", "done", "archived"]),
+        start: partialDate,
+        end: partialDate.optional(),
+        role: z.string().optional(),
+        links: z
+          .object({
+            repo: z.url().optional(),
+            site: z.url().optional(),
+            dataset: z.url().optional(),
+          })
+          .default({}),
+        themes,
+        publications: z.array(doi).default([]),
+        featured: z.boolean().default(false),
+        draft: z.boolean().default(false),
+        ...cover(image),
       })
-      .default({}),
-    themes,
-    publications: z.array(doi).default([]),
-    featured: z.boolean().default(false),
-    draft: z.boolean().default(false),
-  }),
+      .refine(altRequired, altMessage),
 });
 
 const talks = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/talks" }),
-  schema: z.object({
-    title: z.string(),
-    event: z.string(),
-    eventUrl: z.url().optional(),
-    date: z.coerce.date(),
-    city: z.string(),
-    kind: z.enum(["keynote", "invited", "conference", "panel", "workshop", "guest-lecture"]),
-    audience: z.enum(["academic", "industry", "mixed"]).optional(),
-    slides: z.url().optional(),
-    video: z.url().optional(),
-    themes,
-    publications: z.array(doi).default([]),
-    projects: z.array(reference("projects")).default([]),
-    draft: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z
+      .object({
+        title: z.string(),
+        event: z.string(),
+        eventUrl: z.url().optional(),
+        date: z.coerce.date(),
+        city: z.string(),
+        kind: z.enum(["keynote", "invited", "conference", "panel", "workshop", "guest-lecture"]),
+        audience: z.enum(["academic", "industry", "mixed"]).optional(),
+        slides: z.url().optional(),
+        video: z.url().optional(),
+        themes,
+        publications: z.array(doi).default([]),
+        projects: z.array(reference("projects")).default([]),
+        draft: z.boolean().default(false),
+        ...cover(image),
+      })
+      .refine(altRequired, altMessage),
 });
 
 const courses = defineCollection({

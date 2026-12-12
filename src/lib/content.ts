@@ -124,7 +124,7 @@ export async function getRecentWork(limit = 6): Promise<FeedItem[]> {
     ...talks.map((t) => ({
       kind: "Talk" as const,
       title: t.data.title,
-      href: "/talks/",
+      href: `/talks/${t.id}/`,
       date: t.data.date.toISOString().slice(0, 10),
       meta: t.data.event,
     })),
