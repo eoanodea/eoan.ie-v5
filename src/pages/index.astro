@@ -1,5 +1,7 @@
 ---
+import { Picture } from "astro:assets";
 import { getCollection } from "astro:content";
+import headshot from "~/assets/headshot.jpg";
 import Base from "~/layouts/Base.astro";
 import { profile } from "~/data/profile";
 import { formatPeriod, getRecentWork, getThemes, getPublications } from "~/lib/content";
@@ -24,20 +26,38 @@ const countFor = (themeId: string): number =>
 
 <Base>
   <section class="hero">
-    <p class="eyebrow">Software sustainability · Groningen</p>
-    <h1>{profile.tagline}</h1>
-    <p class="intro">
-      I'm {profile.name}, a researcher in sustainable software architecture at the University of
-      Groningen and Università dell'Aquila. I study the energy footprint of microservice systems,
-      and teach engineers to build lighter ones.
-    </p>
-    <ul class="proof">
-      {heroRoles.map((r) => (
-        <li>
-          <strong>{r.data.organisation}</strong> · {r.data.title}
-        </li>
-      ))}
-    </ul>
+    <div class="hero-text">
+      <p class="eyebrow">Software sustainability · Groningen</p>
+      <h1>{profile.tagline}</h1>
+      <p class="intro">
+        I'm {profile.name}, a researcher in sustainable software architecture at the University of
+        Groningen and Università dell'Aquila. I study the energy footprint of microservice systems,
+        and teach engineers to build lighter ones.
+      </p>
+      <ul class="proof">
+        {heroRoles.map((r) => (
+          <li>
+            <strong>{r.data.organisation}</strong> · {r.data.title}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <figure class="hero-photo">
+      <Picture
+        src={headshot}
+        formats={["avif", "webp"]}
+        widths={[360, 540, 720, 1080]}
+        sizes="(max-width: 860px) 80vw, 380px"
+        alt={`Portrait of ${profile.name}`}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>
+        <strong>PhD researcher</strong>
+        <br />
+        Groningen · L'Aquila
+      </figcaption>
+    </figure>
   </section>
 
   <section>
@@ -124,6 +144,50 @@ const countFor = (themeId: string): number =>
 <style>
   section {
     margin-block: 72px;
+  }
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px;
+  }
+  .hero-text {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  .hero-photo {
+    flex: 0 1 380px;
+    margin: 0;
+    position: relative;
+  }
+  .hero-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 32px;
+    background: #dce8df;
+  }
+  .hero-photo figcaption {
+    position: absolute;
+    left: -24px;
+    bottom: 28px;
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+    box-shadow: 0 6px 24px rgb(18 53 43 / 12%);
+  }
+  .hero-photo figcaption strong {
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .hero-photo figcaption {
+      left: 16px;
+    }
   }
   .hero h1 {
     font-size: clamp(44px, 7vw, 80px);
