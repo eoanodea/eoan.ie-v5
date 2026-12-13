@@ -15,6 +15,7 @@
   --mint: #e3f1e8;
   --font-display: "Space Grotesk", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --shadow: 0 6px 24px rgb(18 53 43 / 12%);
   --radius: 20px;
   --max: 1200px;
 }
@@ -23,6 +24,11 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -39,6 +45,9 @@ h3 {
   font-family: var(--font-display);
   line-height: 1.1;
   letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 a {
@@ -55,7 +64,7 @@ a {
   display: inline-block;
   font-size: 12px;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--mint);
 }
@@ -73,10 +82,10 @@ a {
 }
 
 .eyebrow {
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--accent-ink);
 }
 

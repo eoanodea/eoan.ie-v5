@@ -153,6 +153,8 @@ const roles = defineCollection({
     start: partialDate,
     end: partialDate.optional(),
     summary: z.string().optional(),
+    /** Short list of service areas, shown on the homepage for the industry role. */
+    services: z.array(z.string()).default([]),
     inStrip: z.boolean().default(false),
     inHero: z.boolean().default(false),
   }),

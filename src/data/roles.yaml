@@ -12,6 +12,11 @@
   kind: industry
   start: "2016"
   summary: A lean technical team building high-performance WordPress systems and scalable MVPs.
+  services:
+    - WordPress engineering
+    - Custom booking systems
+    - Product and MVP development
+    - Technical training
   inStrip: true
   inHero: false
 - id: gsf-sci-web

@@ -51,8 +51,9 @@ const path = Astro.url.pathname;
       <slot />
     </main>
     <footer class="container site-footer">
-      <span>
-        © {profile.name} · <a href={profile.links.orcid}>ORCID</a> ·
+      <span class="footer-links">
+        <span>© {profile.name}</span>
+        <a href={profile.links.orcid}>ORCID</a>
         <a href={profile.links.github}>GitHub</a>
       </span>
       <span>No tracking</span>
@@ -98,6 +99,11 @@ const path = Astro.url.pathname;
     background: var(--ink);
     padding: 8px 16px;
     border-radius: 999px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
   }
   .site-footer {
     display: flex;
