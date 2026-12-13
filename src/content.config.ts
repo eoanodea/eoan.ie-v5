@@ -46,36 +46,21 @@ const publications = defineCollection({
   }),
 });
 
-/** Optional hand-written overlay per publication, matched by DOI. The body is the explainer. */
+/**
+ * Optional hand-written overlay per publication, matched by DOI: tldr, themes and links.
+ * The plain-language explainer lives on the project that links this DOI, not here.
+ */
 const publicationNotes = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/publications" }),
   schema: z.object({
     doi,
     tldr: z.string().optional(),
     themes,
-    featured: z.boolean().default(false),
     hidden: z.boolean().default(false),
     video: z.url().optional(),
     slides: z.url().optional(),
     code: z.url().optional(),
   }),
-});
-
-const posts = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/posts" }),
-  schema: ({ image }) =>
-    z
-      .object({
-        title: z.string(),
-        date: z.coerce.date(),
-        summary: z.string(),
-        themes,
-        publications: z.array(doi).default([]),
-        projects: z.array(reference("projects")).default([]),
-        draft: z.boolean().default(false),
-        ...cover(image),
-      })
-      .refine(altRequired, altMessage),
 });
 
 const projects = defineCollection({
@@ -177,7 +162,6 @@ export const collections = {
   themes: themesCollection,
   publications,
   publicationNotes,
-  posts,
   projects,
   talks,
   courses,

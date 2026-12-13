@@ -1,7 +1,6 @@
 ---
-import { render } from "astro:content";
 import Base from "~/layouts/Base.astro";
-import { getPublications, type PublicationView } from "~/lib/content";
+import { explainerFor, getPublications, type PublicationView } from "~/lib/content";
 import { toBibtex } from "~/lib/bibtex";
 
 export async function getStaticPaths(): Promise<
@@ -17,7 +16,7 @@ interface Props {
 
 const { pub } = Astro.props;
 const { data, note } = pub;
-const Explainer = note ? (await render(note)).Content : undefined;
+const explainer = explainerFor(pub);
 ---
 
 <Base title={data.title} description={note?.data.tldr ?? data.title}>
@@ -69,30 +68,27 @@ const Explainer = note ? (await render(note)).Content : undefined;
             ))}
           </p>
         )}
-        {(pub.talks.length > 0 || pub.projects.length > 0 || pub.posts.length > 0) && (
+        {pub.talks.length > 0 && (
           <section>
-            <h2 class="eyebrow">Related</h2>
+            <h2 class="eyebrow">Talks</h2>
             <ul>
               {pub.talks.map((t) => (
                 <li>
-                  Talk · <a href={`/talks/${t.id}/`}>{t.data.title}</a>
-                </li>
-              ))}
-              {pub.projects.map((p) => (
-                <li>
-                  Project · <a href="/projects/">{p.data.title}</a>
-                </li>
-              ))}
-              {pub.posts.map((p) => (
-                <li>
-                  Note · <a href={`/notes/${p.id}/`}>{p.data.title}</a>
+                  <a href={`/talks/${t.id}/`}>{t.data.title}</a>
                 </li>
               ))}
             </ul>
           </section>
         )}
       </aside>
-      <div class="prose">{Explainer && <Explainer />}</div>
+      {explainer && (
+        <div class="explainer">
+          <p>There’s a plain-language explainer for this paper on its project page.</p>
+          <a class="button" href={`/projects/${explainer.id}/`}>
+            Read the explainer
+          </a>
+        </div>
+      )}
     </div>
   </article>
 </Base>
@@ -121,8 +117,6 @@ const Explainer = note ? (await render(note)).Content : undefined;
   dt {
     font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--muted);
     margin-top: 16px;
   }
@@ -141,10 +135,25 @@ const Explainer = note ? (await render(note)).Content : undefined;
     padding: 14px;
     border-radius: 12px;
   }
-  .prose {
-    flex: 1 1 560px;
-    max-width: 720px;
+  .explainer {
+    flex: 1 1 400px;
+    max-width: 560px;
     font-size: 18px;
-    line-height: 1.75;
+  }
+  .explainer p {
+    margin-top: 0;
+  }
+  .button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 </style>

@@ -95,7 +95,7 @@ const kindLabel = data.kind.replace("-", " ");
               {linkedProjects.map((p) => (
                 <li>
                   <span class="chip">Project</span>{" "}
-                  <a href={`/projects/#${p.id}`}>{p.data.title}</a>
+                  <a href={`/projects/${p.id}/`}>{p.data.title}</a>
                   <span class="meta">{p.data.summary}</span>
                 </li>
               ))}

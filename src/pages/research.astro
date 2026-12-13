@@ -1,33 +1,22 @@
 ---
 import Base from "~/layouts/Base.astro";
-import { getPosts, getPublications, getThemes } from "~/lib/content";
+import { explainerFor, getPublications, getThemes } from "~/lib/content";
 
-const [pubs, posts, themes] = await Promise.all([getPublications(), getPosts(), getThemes()]);
-const items = [
-  ...pubs.map((p) => ({
-    kind: "paper",
-    href: `/publications/${p.id}/`,
-    title: p.data.title,
-    meta: `${p.data.authors.join(", ")} · ${p.data.venue}`,
-    date: p.data.date,
-    themes: p.themes.map((t) => t.id),
-    explainer: Boolean(p.note?.body),
-  })),
-  ...posts.map((p) => ({
-    kind: "note",
-    href: `/notes/${p.id}/`,
-    title: p.data.title,
-    meta: p.data.summary,
-    date: p.data.date.toISOString().slice(0, 10),
-    themes: p.data.themes.map((t) => t.id),
-    explainer: false,
-  })),
-].sort((a, b) => b.date.localeCompare(a.date));
+const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+// getPublications() is already sorted newest first.
+const items = pubs.map((p) => ({
+  href: `/publications/${p.id}/`,
+  title: p.data.title,
+  meta: `${p.data.authors.join(", ")} · ${p.data.venue}`,
+  date: p.data.date,
+  themes: p.themes.map((t) => t.id),
+  explainer: explainerFor(p) !== undefined,
+}));
 ---
 
 <Base title="Research">
   <h1>Research</h1>
-  <p>Papers and notes on measuring and reducing the energy use of software systems.</p>
+  <p>Papers on measuring and reducing the energy use of software systems.</p>
   <p>
     <a href="/publications.bib">BibTeX (all)</a>
   </p>
@@ -50,7 +39,7 @@ const items = [
         <span class="year">{item.date.slice(0, 4)}</span>
         <a href={item.href}>{item.title}</a>
         <span class="meta">{item.meta}</span>
-        <span class="chip">{item.kind === "paper" ? "Paper" : "Note"}</span>
+        <span class="chip">Paper</span>
         {item.explainer && <span class="chip dark">Explainer</span>}
       </li>
     ))}

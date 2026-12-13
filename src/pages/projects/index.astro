@@ -1,0 +1,63 @@
+---
+import Base from "~/layouts/Base.astro";
+import { formatPeriod, getProjects } from "~/lib/content";
+
+const projects = await getProjects();
+---
+
+<Base title="Projects">
+  <h1>Projects</h1>
+  <p class="intro">
+    Individual pieces of work, each explained in plain language, with code, data and the paper when
+    there is one.
+  </p>
+  {projects.length === 0 && <p>Nothing listed yet.</p>}
+  <ul class="list">
+    {projects.map((p) => (
+      <li>
+        <a class="project" href={`/projects/${p.id}/`}>
+          <strong>{p.data.title}</strong>
+          <span>{p.data.summary}</span>
+          <span class="meta">
+            <span class="chip">{p.data.status}</span>
+            {formatPeriod(p.data.start, p.data.end)}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .intro {
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .project strong {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+  }
+  .project:hover strong,
+  .project:focus-visible strong {
+    text-decoration: underline;
+  }
+  .project span:not(.chip, .meta) {
+    color: var(--ink-2);
+    max-width: 64ch;
+  }
+  .meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

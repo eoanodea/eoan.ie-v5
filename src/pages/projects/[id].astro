@@ -1,0 +1,171 @@
+---
+import { render } from "astro:content";
+import Base from "~/layouts/Base.astro";
+import Cover from "~/components/Cover.astro";
+import { toBibtex } from "~/lib/bibtex";
+import { formatPeriod, getProjects, getPublications, getThemes, type Project } from "~/lib/content";
+
+export async function getStaticPaths(): Promise<
+  { params: { id: string }; props: { project: Project } }[]
+> {
+  return (await getProjects()).map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const hasBody = (project.body ?? "").trim() !== "";
+
+const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+const dois = new Set(data.publications.map((d) => d.toLowerCase()));
+const papers = pubs.filter((p) => p.data.doi !== null && dois.has(p.data.doi));
+const themeIds = new Set(data.themes.map((t) => t.id));
+const linkedThemes = themes.filter((t) => themeIds.has(t.id));
+const links = [
+  ["Code", data.links.repo],
+  ["Dataset", data.links.dataset],
+  ["Site", data.links.site],
+].filter((l): l is [string, string] => l[1] !== undefined);
+---
+
+<Base title={data.title} description={data.summary}>
+  <article>
+    <header>
+      <a href="/projects/">← Projects</a>
+      <p>
+        <span class="chip">{data.status}</span>
+      </p>
+      <h1>{data.title}</h1>
+      <p class="summary">{data.summary}</p>
+    </header>
+
+    {data.image && <Cover image={data.image} alt={data.imageAlt} label={data.title} eager />}
+
+    <div class="layout">
+      <aside>
+        <dl>
+          <dt>When</dt>
+          <dd>{formatPeriod(data.start, data.end)}</dd>
+          {data.role && (
+            <>
+              <dt>Role</dt>
+              <dd>{data.role}</dd>
+            </>
+          )}
+        </dl>
+        {links.length > 0 && (
+          <p class="links">
+            {links.map(([label, href]) => (
+              <a href={href}>{label}</a>
+            ))}
+          </p>
+        )}
+        {linkedThemes.length > 0 && (
+          <p class="links">
+            {linkedThemes.map((t) => (
+              <a href={`/research/?theme=${t.id}`}>{t.data.title}</a>
+            ))}
+          </p>
+        )}
+      </aside>
+
+      <div class="main">
+        {hasBody && (
+          <div class="prose">
+            <Content />
+          </div>
+        )}
+        {papers.map((p) => (
+          <section class="paper">
+            <h2>The paper</h2>
+            <p>
+              <a href={`/publications/${p.id}/`}>{p.data.title}</a>
+            </p>
+            <p class="muted">
+              {p.data.authors.join(", ")}. {p.data.venue}, {p.data.year}.
+            </p>
+            <details>
+              <summary>Cite</summary>
+              <pre>{toBibtex(p.data)}</pre>
+            </details>
+          </section>
+        ))}
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    max-width: 22ch;
+  }
+  .summary {
+    font-size: 21px;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 40px;
+    margin-top: 40px;
+  }
+  aside {
+    flex: 0 1 260px;
+    font-size: 14px;
+  }
+  dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  dd {
+    margin: 4px 0 0;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .main {
+    flex: 1 1 560px;
+    max-width: 720px;
+  }
+  .prose {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+  .prose + .paper {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .paper h2 {
+    margin-top: 0;
+  }
+  .paper a {
+    font-weight: 600;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  pre {
+    white-space: pre-wrap;
+    font-size: 12px;
+    background: var(--surface);
+    padding: 16px;
+    border-radius: 12px;
+  }
+</style>

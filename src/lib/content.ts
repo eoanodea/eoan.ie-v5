@@ -3,7 +3,6 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type Theme = CollectionEntry<"themes">;
 export type Talk = CollectionEntry<"talks">;
 export type Project = CollectionEntry<"projects">;
-export type Post = CollectionEntry<"posts">;
 
 export interface PublicationView {
   id: string;
@@ -12,11 +11,10 @@ export interface PublicationView {
   themes: Theme[];
   projects: Project[];
   talks: Talk[];
-  posts: Post[];
 }
 
 export interface FeedItem {
-  kind: "Paper" | "Preprint" | "Talk" | "Project" | "Note";
+  kind: "Paper" | "Preprint" | "Talk" | "Project";
   title: string;
   href: string;
   date: string;
@@ -49,25 +47,18 @@ export async function getProjects(): Promise<Project[]> {
   );
 }
 
-export async function getPosts(): Promise<Post[]> {
-  return published(await getCollection("posts")).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
-}
-
 /**
  * Crawled publications merged with their overlays, plus reverse links from
- * projects, talks and posts. Throws if anything links to a DOI that doesn't exist,
+ * projects and talks. Throws if anything links to a DOI that doesn't exist,
  * so a typo fails the build instead of silently dropping a link.
  */
 export async function getPublications(): Promise<PublicationView[]> {
-  const [pubs, notes, themes, projects, talks, posts] = await Promise.all([
+  const [pubs, notes, themes, projects, talks] = await Promise.all([
     getCollection("publications"),
     getCollection("publicationNotes"),
     getThemes(),
     getProjects(),
     getTalks(),
-    getPosts(),
   ]);
 
   const known = new Set(pubs.map((p) => p.data.doi).filter((d): d is string => d !== null));
@@ -79,7 +70,6 @@ export async function getPublications(): Promise<PublicationView[]> {
   for (const n of notes) check(`publications/${n.id}`, [n.data.doi]);
   for (const p of projects) check(`projects/${p.id}`, p.data.publications);
   for (const t of talks) check(`talks/${t.id}`, t.data.publications);
-  for (const p of posts) check(`posts/${p.id}`, p.data.publications);
 
   const links = (doi: string | null, list: string[]): boolean =>
     doi !== null && list.some((d) => d.toLowerCase() === doi);
@@ -96,20 +86,19 @@ export async function getPublications(): Promise<PublicationView[]> {
         themes: themes.filter((t) => themeIds.has(t.id)),
         projects: projects.filter((p) => links(doi, p.data.publications)),
         talks: talks.filter((t) => links(doi, t.data.publications)),
-        posts: posts.filter((p) => links(doi, p.data.publications)),
       };
     })
     .filter((p) => p.note?.data.hidden !== true)
     .sort((a, b) => b.data.date.localeCompare(a.data.date));
 }
 
+/** The project that explains this paper in plain language, if one has been written. */
+export function explainerFor(pub: PublicationView): Project | undefined {
+  return pub.projects.find((p) => (p.body ?? "").trim() !== "");
+}
+
 export async function getRecentWork(limit = 6): Promise<FeedItem[]> {
-  const [pubs, talks, projects, posts] = await Promise.all([
-    getPublications(),
-    getTalks(),
-    getProjects(),
-    getPosts(),
-  ]);
+  const [pubs, talks, projects] = await Promise.all([getPublications(), getTalks(), getProjects()]);
   const items: FeedItem[] = [
     ...pubs.map((p) => ({
       kind:
@@ -119,29 +108,28 @@ export async function getRecentWork(limit = 6): Promise<FeedItem[]> {
       title: p.data.title,
       href: `/publications/${p.id}/`,
       date: p.data.date,
-      meta: p.note?.body ? `${p.data.venue} · Explainer` : p.data.venue,
+      meta: explainerFor(p) ? `${p.data.venue}, with explainer` : p.data.venue,
     })),
-    ...talks.map((t) => ({
-      kind: "Talk" as const,
-      title: t.data.title,
-      href: `/talks/${t.id}/`,
-      date: t.data.date.toISOString().slice(0, 10),
-      meta: t.data.event,
-    })),
-    ...projects.map((p) => ({
-      kind: "Project" as const,
-      title: p.data.title,
-      href: "/projects/",
-      date: p.data.start,
-      meta: p.data.status,
-    })),
-    ...posts.map((p) => ({
-      kind: "Note" as const,
-      title: p.data.title,
-      href: `/notes/${p.id}/`,
-      date: p.data.date.toISOString().slice(0, 10),
-      meta: p.data.summary,
-    })),
+    // A talk that presents a listed paper would duplicate it, so only standalone talks appear.
+    ...talks
+      .filter((t) => t.data.publications.length === 0)
+      .map((t) => ({
+        kind: "Talk" as const,
+        title: t.data.title,
+        href: `/talks/${t.id}/`,
+        date: t.data.date.toISOString().slice(0, 10),
+        meta: t.data.event,
+      })),
+    // A project with a paper is represented by that paper (marked "with explainer").
+    ...projects
+      .filter((p) => p.data.publications.length === 0)
+      .map((p) => ({
+        kind: "Project" as const,
+        title: p.data.title,
+        href: `/projects/${p.id}/`,
+        date: p.data.start,
+        meta: p.data.status,
+      })),
   ];
   return items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }
