@@ -27,4 +27,4 @@
   kind: service
   start: "2027"
   inStrip: true
-  inHero: true
+  inHero: false

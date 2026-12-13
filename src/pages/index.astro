@@ -20,8 +20,12 @@ const featured = pubs.find((p) => p.note?.data.featured === true);
 const topCourses = [...courses]
   .sort((a, b) => b.data.start.localeCompare(a.data.start))
   .slice(0, 4);
-const countFor = (themeId: string): number =>
-  pubs.filter((p) => p.themes.some((t) => t.id === themeId)).length;
+// pubs is sorted newest first, so find() gives each theme's latest paper (or none yet).
+const themeCards = themes.map((theme) => ({
+  theme,
+  latest: pubs.find((p) => p.themes.some((t) => t.id === theme.id)),
+}));
+const firstYear = Math.min(...pubs.map((p) => p.data.year));
 ---
 
 <Base>
@@ -35,6 +39,13 @@ const countFor = (themeId: string): number =>
         and teach engineers to build lighter ones.
       </p>
       <ul class="proof">
+        {pubs.length > 0 && (
+          <li>
+            <a href="/research/">
+              <strong>{pubs.length} publications</strong> since {firstYear}
+            </a>
+          </li>
+        )}
         {heroRoles.map((r) => (
           <li>
             <strong>{r.data.organisation}</strong> · {r.data.title}
@@ -60,21 +71,6 @@ const countFor = (themeId: string): number =>
     </figure>
   </section>
 
-  <section>
-    <h2>What I work on</h2>
-    <ul class="themes">
-      {themes.map((t) => (
-        <li>
-          <a href={`/research/?theme=${t.id}`}>
-            <strong>{t.data.title}</strong>
-            <span>{t.data.blurb}</span>
-            <span class="count">{countFor(t.id)} papers</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   {featured && (
     <section class="featured">
       <p class="eyebrow">Featured</p>
@@ -84,6 +80,21 @@ const countFor = (themeId: string): number =>
       {featured.note?.data.tldr && <p>{featured.note.data.tldr}</p>}
     </section>
   )}
+
+  <section>
+    <h2>What I work on</h2>
+    <ul class="themes">
+      {themeCards.map(({ theme, latest }) => (
+        <li>
+          <a href={`/research/?theme=${theme.id}`}>
+            <strong>{theme.data.title}</strong>
+            <span>{theme.data.blurb}</span>
+            {latest && <span class="latest">Latest: {latest.data.title}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section>
     <h2>Recent work</h2>
@@ -226,10 +237,17 @@ const countFor = (themeId: string): number =>
     color: var(--ink);
     text-decoration: none;
   }
-  .count {
+  .latest {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
     font-size: 13px;
     font-weight: 600;
     color: var(--accent-ink);
+  }
+  .proof a {
+    color: inherit;
+    text-decoration: none;
   }
   .featured {
     background: var(--ink);
