@@ -157,7 +157,7 @@ const last = stops.at(-1);
 
   .places-map {
     position: sticky;
-    top: 24px;
+    top: calc(var(--header-h) + 24px);
     margin: 0;
     padding: 16px;
     background: var(--mint);
@@ -289,7 +289,7 @@ const last = stops.at(-1);
       grid-template-columns: minmax(0, 1fr);
     }
     .places-map {
-      top: 0;
+      top: var(--header-h);
       z-index: 1;
       padding: 8px;
       border-radius: 0 0 var(--radius) var(--radius);

@@ -33,10 +33,9 @@ const kindLabel = data.kind.replace("-", " ");
 <Base title={data.title} description={`${data.title}, ${data.event}, ${data.city}`}>
   <article>
     <header>
-      <a href="/talks/">← Talks</a>
-      <p>
-        <span class="chip">{kindLabel}</span>
-      </p>
+      <a class="back" href="/talks/">
+        ← Talks
+      </a>
       <h1>{data.title}</h1>
       <p class="sub">
         {data.eventUrl ? <a href={data.eventUrl}>{data.event}</a> : data.event} · {data.city} ·{" "}
@@ -49,6 +48,10 @@ const kindLabel = data.kind.replace("-", " ");
     <div class="layout">
       <aside>
         <dl>
+          <dt>Type</dt>
+          <dd>
+            <span class="chip">{kindLabel}</span>
+          </dd>
           <dt>Event</dt>
           <dd>{data.eventUrl ? <a href={data.eventUrl}>{data.event}</a> : data.event}</dd>
           <dt>Where</dt>
@@ -69,7 +72,7 @@ const kindLabel = data.kind.replace("-", " ");
         {linkedThemes.length > 0 && (
           <p class="links">
             {linkedThemes.map((t) => (
-              <a href={`/research/?theme=${t.id}`}>{t.data.title}</a>
+              <a href={`/publications/?theme=${t.id}`}>{t.data.title}</a>
             ))}
           </p>
         )}
@@ -108,6 +111,10 @@ const kindLabel = data.kind.replace("-", " ");
 </Base>
 
 <style>
+  .back {
+    display: inline-block;
+    margin: 24px 0 16px;
+  }
   h1 {
     font-size: clamp(36px, 5vw, 56px);
     max-width: 22ch;

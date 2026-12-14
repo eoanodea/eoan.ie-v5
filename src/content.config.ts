@@ -57,6 +57,8 @@ const publicationNotes = defineCollection({
     tldr: z.string().optional(),
     /** The paper's own abstract, copied verbatim. Shown on the publication page. */
     abstract: z.string().optional(),
+    /** Overrides the crawled venue name, e.g. the conference instead of its book series. */
+    venue: z.string().optional(),
     themes,
     hidden: z.boolean().default(false),
     video: z.url().optional(),

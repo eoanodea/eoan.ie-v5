@@ -7,20 +7,22 @@ const talks = await getTalks();
 const upcoming = talks.filter((t) => isUpcoming(t)).reverse();
 const past = talks.filter((t) => !isUpcoming(t));
 const fmt = new Intl.DateTimeFormat("en-IE", { month: "short", year: "numeric" });
-const sections: { heading: string; items: Talk[] }[] = [
+// With nothing upcoming, a lone "Past" heading would just repeat the page title.
+const sections: { heading: string | undefined; items: Talk[] }[] = [
   { heading: "Upcoming", items: upcoming },
-  { heading: "Past talks", items: past },
+  { heading: upcoming.length > 0 ? "Past" : undefined, items: past },
 ];
 ---
 
 <Base title="Talks">
   <h1>Talks</h1>
+  <p>Conference and seminar talks on the energy use of software architecture.</p>
   {talks.length === 0 && <p>Nothing listed yet.</p>}
   {sections
     .filter((s) => s.items.length > 0)
     .map((s) => (
       <section>
-        <h2>{s.heading}</h2>
+        {s.heading && <h2>{s.heading}</h2>}
         <ul class="list">
           {s.items.map((t) => (
             <li>

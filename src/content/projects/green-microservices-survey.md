@@ -9,6 +9,7 @@ role: Lead author
 links:
   dataset: https://doi.org/10.5281/zenodo.22200810
 publications: ["10.2139/ssrn.7661833"]
+featured: true
 keywords:
   - green microservices survey
   - sustainable software in industry

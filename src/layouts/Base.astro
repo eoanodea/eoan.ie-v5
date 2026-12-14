@@ -14,13 +14,32 @@ const fullTitle = title
   ? `${title} · ${profile.name}`
   : `${profile.name} · Software sustainability`;
 const nav = [
-  ["/research/", "Research"],
+  ["/publications/", "Publications"],
   ["/projects/", "Projects"],
   ["/talks/", "Talks"],
   ["/teaching/", "Teaching"],
   ["/about/", "About"],
 ] as const;
 const path = Astro.url.pathname;
+
+// Person structured data on the pages that are about Eoan, so search and AI engines can
+// tie the site to his other profiles.
+const personJsonLd =
+  path === "/" || path.startsWith("/about")
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: profile.name,
+        url: new URL("/", Astro.site).toString(),
+        jobTitle: "PhD researcher in software sustainability",
+        affiliation: [
+          { "@type": "CollegeOrUniversity", name: "University of Groningen" },
+          { "@type": "CollegeOrUniversity", name: "Università dell'Aquila" },
+        ],
+        identifier: `https://orcid.org/${profile.orcid}`,
+        sameAs: [...Object.values(profile.links).filter((l) => l !== ""), profile.wikidata],
+      }
+    : undefined;
 ---
 
 <!doctype html>
@@ -32,23 +51,38 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {personJsonLd && <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />}
   </head>
   <body>
-    <header class="container site-header">
-      <a href="/" class="wordmark">
-        eoan.
-      </a>
-      <nav aria-label="Main">
-        {nav.map(([href, label]) => (
-          <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
-            {label}
-          </a>
-        ))}
-        <a href="/contact/" class="cta">
-          Contact
+    <div class="header-bar">
+      <header class="container site-header" data-header>
+        <a href="/" class="wordmark">
+          eoan.
         </a>
-      </nav>
-    </header>
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-expanded="false"
+          aria-controls="main-nav"
+          data-menu-toggle
+        >
+          <span class="visually-hidden">Menu</span>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <nav aria-label="Main" id="main-nav">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+          <a href="/contact/" class="cta">
+            Contact
+          </a>
+        </nav>
+      </header>
+    </div>
     <main class="container">
       <slot />
     </main>
@@ -58,19 +92,98 @@ const path = Astro.url.pathname;
         <span>© {profile.name}</span>
         <SocialLinks />
       </span>
-      <span>No tracking</span>
+      <span class="footer-links">
+        <span>No tracking</span>
+        <a href={profile.wikidata}>Wikidata</a>
+      </span>
     </footer>
   </body>
 </html>
 
+<script>
+  // Mobile menu. Without JavaScript the nav simply stays visible and wraps.
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  if (header && toggle) {
+    header.dataset["js"] = "";
+    const setOpen = (open: boolean): void => {
+      toggle.setAttribute("aria-expanded", String(open));
+      header.toggleAttribute("data-open", open);
+    };
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    });
+  }
+</script>
+
 <style>
+  .header-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
   .site-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
-    padding-block: 28px;
+    padding-block: 20px;
+  }
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-toggle svg {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .menu-toggle:focus-visible,
+  nav a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (max-width: 760px) {
+    .site-header[data-js] .menu-toggle {
+      display: inline-flex;
+    }
+    .site-header[data-js] nav {
+      display: none;
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding-bottom: 8px;
+    }
+    .site-header[data-js][data-open] nav {
+      display: flex;
+    }
+    .site-header[data-js] nav a {
+      padding: 12px 0;
+      font-size: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .site-header[data-js] nav .cta {
+      margin-top: 12px;
+      text-align: center;
+      border-bottom: 0;
+    }
   }
   .wordmark {
     font-family: var(--font-display);

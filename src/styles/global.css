@@ -18,6 +18,8 @@
   --font-body: "Inter", system-ui, sans-serif;
   --shadow: 0 6px 24px rgb(18 53 43 / 12%);
   --radius: 20px;
+  /* Height of the sticky site header; sticky elements sit below it. */
+  --header-h: 81px;
   --max: 1200px;
 }
 
@@ -102,4 +104,10 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 85px;
+  }
 }

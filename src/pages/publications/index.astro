@@ -1,9 +1,11 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Authors from "~/components/Authors.astro";
-import { getPublications, getThemes } from "~/lib/content";
+import { getPublications, getThemes, isPreprint } from "~/lib/content";
 
-const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+const [pubs, allThemes] = await Promise.all([getPublications(), getThemes()]);
+// A theme with no papers yet would filter to an empty list, so it gets no button.
+const themes = allThemes.filter((t) => pubs.some((p) => p.themes.some((pt) => pt.id === t.id)));
 // getPublications() is already sorted newest first.
 const items = pubs.map((p) => ({
   href: `/publications/${p.id}/`,
@@ -12,11 +14,12 @@ const items = pubs.map((p) => ({
   venue: p.data.venue,
   date: p.data.date,
   themes: p.themes.map((t) => t.id),
+  kind: isPreprint(p) ? "Preprint" : "Paper",
 }));
 ---
 
-<Base title="Research">
-  <h1>Research</h1>
+<Base title="Publications">
+  <h1>Publications</h1>
   <p>Papers on measuring and reducing the energy use of software systems.</p>
   <p>
     <a href="/publications.bib">BibTeX (all)</a>
@@ -42,7 +45,7 @@ const items = pubs.map((p) => ({
         <span class="meta">
           <Authors authors={item.authors} />. {item.venue}
         </span>
-        <span class="chip">Paper</span>
+        <span class="chip">{item.kind}</span>
       </li>
     ))}
   </ul>
@@ -110,6 +113,10 @@ const items = pubs.map((p) => ({
     font-weight: 600;
     color: var(--ink);
   }
+  .chip {
+    align-self: start;
+  }
+
   .meta {
     grid-column: 2;
     font-size: 14px;
@@ -119,5 +126,23 @@ const items = pubs.map((p) => ({
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--accent-ink);
+  }
+  @media (max-width: 600px) {
+    li {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "year chip" "title title" "meta meta";
+    }
+    .year {
+      grid-area: year;
+    }
+    .chip {
+      grid-area: chip;
+    }
+    li a {
+      grid-area: title;
+    }
+    .meta {
+      grid-area: meta;
+    }
   }
 </style>

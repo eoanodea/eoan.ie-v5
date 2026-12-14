@@ -58,7 +58,7 @@
     role: Lecturer,
     level: Bootcamp,
     start: "2023-09",
-    end: "2025-08",
+    end: "2025-12",
     topics: "Ruby, SQL, Rails, React, version control, deployment and DevOps, AI integration and implementation, MVP development, project management",
   }
 - {

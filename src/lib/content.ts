@@ -95,7 +95,7 @@ export async function getPublications(): Promise<PublicationView[]> {
       const themeIds = new Set(note?.data.themes.map((t) => t.id) ?? []);
       return {
         id: pub.id,
-        data: pub.data,
+        data: { ...pub.data, venue: note?.data.venue ?? pub.data.venue },
         note,
         themes: themes.filter((t) => themeIds.has(t.id)),
         projects: projects.filter((p) => links(doi, p.data.publications)),
@@ -104,6 +104,11 @@ export async function getPublications(): Promise<PublicationView[]> {
     })
     .filter((p) => p.note?.data.hidden !== true)
     .sort((a, b) => b.data.date.localeCompare(a.data.date));
+}
+
+/** Not (yet) peer reviewed: arXiv, SSRN and other repositories. */
+export function isPreprint(pub: PublicationView): boolean {
+  return pub.data.type === "preprint" || pub.data.venueType === "repository";
 }
 
 /** The project that explains this paper in plain language, if one has been written. */
@@ -115,10 +120,7 @@ export async function getRecentWork(limit = 6): Promise<FeedItem[]> {
   const [pubs, talks, projects] = await Promise.all([getPublications(), getTalks(), getProjects()]);
   const items: FeedItem[] = [
     ...pubs.map((p) => ({
-      kind:
-        p.data.type === "preprint" || p.data.venueType === "repository"
-          ? ("Preprint" as const)
-          : ("Paper" as const),
+      kind: isPreprint(p) ? ("Preprint" as const) : ("Paper" as const),
       title: p.data.title,
       href: `/publications/${p.id}/`,
       date: p.data.date,

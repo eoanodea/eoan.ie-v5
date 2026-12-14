@@ -10,7 +10,6 @@ links:
   repo: https://github.com/eoanodea/energy-and-architectural-styles
 themes: [architecture-decisions]
 publications: ["10.1007/978-3-032-02138-0_17"]
-featured: true
 keywords:
   - monolith vs microservices energy consumption
   - microservices energy efficiency

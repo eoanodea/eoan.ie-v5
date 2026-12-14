@@ -105,10 +105,9 @@ const jsonLd = [
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <article>
     <header>
-      <a href="/projects/">← Projects</a>
-      <p>
-        <StatusChip status={data.status} />
-      </p>
+      <a class="back" href="/projects/">
+        ← Projects
+      </a>
       <h1>{data.title}</h1>
       <p class="summary">{data.summary}</p>
     </header>
@@ -118,6 +117,10 @@ const jsonLd = [
     <div class="layout">
       <aside>
         <dl>
+          <dt>Status</dt>
+          <dd>
+            <StatusChip status={data.status} />
+          </dd>
           <dt>When</dt>
           <dd>{formatPeriod(data.start, data.end)}</dd>
           {data.role && (
@@ -152,7 +155,7 @@ const jsonLd = [
         {linkedThemes.length > 0 && (
           <p class="links">
             {linkedThemes.map((t) => (
-              <a href={`/research/?theme=${t.id}`}>{t.data.title}</a>
+              <a href={`/publications/?theme=${t.id}`}>{t.data.title}</a>
             ))}
           </p>
         )}
@@ -212,6 +215,10 @@ const jsonLd = [
 </Base>
 
 <style>
+  .back {
+    display: inline-block;
+    margin: 24px 0 16px;
+  }
   h1 {
     font-size: clamp(36px, 5vw, 56px);
     max-width: 22ch;

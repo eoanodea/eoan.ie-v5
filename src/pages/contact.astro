@@ -92,6 +92,13 @@ import { TOPICS } from "~/lib/contact";
     margin-top: 48px;
     align-items: start;
   }
+  /* On desktop the form stays in view while the location and links scroll past. */
+  @media (min-width: 900px) {
+    #form {
+      position: sticky;
+      top: 120px;
+    }
+  }
   h2 {
     margin-top: 0;
   }
