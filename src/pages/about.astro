@@ -5,8 +5,6 @@ import Base from "~/layouts/Base.astro";
 import { education, experience, languages, moreExperience, skills, type CvEntry } from "~/data/cv";
 
 const places = await getCollection("places");
-const cities = new Set(places.map((p) => p.data.city)).size;
-const countries = new Set(places.map((p) => p.data.country)).size;
 
 const sections: { id: string; title: string; entries: CvEntry[] }[] = [
   { id: "experience", title: "Experience", entries: experience },
@@ -96,9 +94,7 @@ const sections: { id: string; title: string; entries: CvEntry[] }[] = [
   </div>
 
   <section aria-labelledby="places-heading">
-    <h2 id="places-heading">
-      Where I've lived: {cities} cities, {countries} countries
-    </h2>
+    <h2 id="places-heading">Places I've lived over the years</h2>
     <PlacesMap places={places} />
   </section>
 </Base>
