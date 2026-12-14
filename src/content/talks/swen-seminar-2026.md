@@ -6,7 +6,6 @@ date: 2026-09-23
 city: L'Aquila
 kind: invited
 audience: academic
-slides: /slides/swen-seminar-2026.pdf
 image: ./swen-seminar-2026-cover.jpg
 imageAlt: "Slide with three statistics: about 4% of global electricity used by ICT, 74% of organisations running microservices, and data-centre electricity demand projected to double by 2030"
 themes: [measuring-energy]

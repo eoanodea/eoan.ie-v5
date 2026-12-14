@@ -1,6 +1,7 @@
 ---
 import "~/styles/global.css";
 import ContactCta from "~/components/ContactCta.astro";
+import SocialLinks from "~/components/SocialLinks.astro";
 import { profile } from "~/data/profile";
 
 interface Props {
@@ -55,8 +56,7 @@ const path = Astro.url.pathname;
     <footer class="container site-footer">
       <span class="footer-links">
         <span>© {profile.name}</span>
-        <a href={profile.links.orcid}>ORCID</a>
-        <a href={profile.links.github}>GitHub</a>
+        <SocialLinks />
       </span>
       <span>No tracking</span>
     </footer>

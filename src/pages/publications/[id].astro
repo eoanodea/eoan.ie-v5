@@ -1,21 +1,41 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Authors from "~/components/Authors.astro";
-import { explainerFor, getPublications, type PublicationView } from "~/lib/content";
+import PrevNext from "~/components/PrevNext.astro";
+import {
+  explainerFor,
+  getPublications,
+  type PrevNextItem,
+  type PublicationView,
+} from "~/lib/content";
 import { toBibtex } from "~/lib/bibtex";
 
 export async function getStaticPaths(): Promise<
-  { params: { id: string }; props: { pub: PublicationView } }[]
+  {
+    params: { id: string };
+    props: { pub: PublicationView; prev: PrevNextItem | undefined; next: PrevNextItem | undefined };
+  }[]
 > {
   const pubs = await getPublications();
-  return pubs.map((pub) => ({ params: { id: pub.id }, props: { pub } }));
+  const toItem = (p: PublicationView | undefined): PrevNextItem | undefined =>
+    p && {
+      href: `/publications/${p.id}/`,
+      title: p.data.title,
+      meta: `${p.data.venue}, ${String(p.data.year)}`,
+    };
+  return pubs.map((pub, i) => ({
+    params: { id: pub.id },
+    props: { pub, prev: toItem(pubs[i - 1]), next: toItem(pubs[i + 1]) },
+  }));
 }
 
 interface Props {
   pub: PublicationView;
+  prev?: PrevNextItem | undefined;
+  next?: PrevNextItem | undefined;
 }
 
-const { pub } = Astro.props;
+const { pub, prev, next } = Astro.props;
 const { data, note } = pub;
 const explainer = explainerFor(pub);
 const abstract = note?.data.abstract;
@@ -126,6 +146,7 @@ const jsonLd = {
         </div>
       )}
     </div>
+    <PrevNext prev={prev} next={next} noun="paper" />
   </article>
 </Base>
 

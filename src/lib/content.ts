@@ -21,6 +21,13 @@ export interface PublicationView {
   talks: Talk[];
 }
 
+/** A neighbouring entry, shown as a card at the bottom of a detail page. */
+export interface PrevNextItem {
+  href: string;
+  title: string;
+  meta: string;
+}
+
 export interface FeedItem {
   kind: "Paper" | "Preprint" | "Talk" | "Project";
   title: string;

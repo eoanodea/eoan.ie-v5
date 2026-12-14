@@ -114,8 +114,7 @@ const talks = defineCollection({
         city: z.string(),
         kind: z.enum(["keynote", "invited", "conference", "panel", "workshop", "guest-lecture"]),
         audience: z.enum(["academic", "industry", "mixed"]).optional(),
-        /** A full URL, or a path to a file in public/, e.g. /slides/talk.pdf */
-        slides: z.union([z.url(), z.string().regex(/^\/\S+$/)]).optional(),
+        slides: z.url().optional(),
         video: z.url().optional(),
         themes,
         publications: z.array(doi).default([]),

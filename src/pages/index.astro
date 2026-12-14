@@ -16,6 +16,8 @@ const [roles, themes, recent, projects, courses] = await Promise.all([
 const service = roles.filter((r) => r.data.kind === "service");
 const company = roles.find((r) => r.data.kind === "industry");
 const featured = projects.find((p) => p.data.featured);
+// Split around the accent word, keeping it, so it can be coloured.
+const taglineParts = profile.tagline.split(new RegExp(`(${profile.taglineAccent})`));
 const topCourses = [...courses]
   .sort((a, b) => b.data.start.localeCompare(a.data.start))
   .slice(0, 4);
@@ -24,7 +26,11 @@ const topCourses = [...courses]
 <Base>
   <section class="hero">
     <div class="hero-text">
-      <h1>{profile.tagline}</h1>
+      <h1>
+        {taglineParts.map((part) =>
+          part === profile.taglineAccent ? <span class="accent">{part}</span> : part,
+        )}
+      </h1>
       <p class="intro">
         I’m {profile.name}, a PhD researcher measuring the energy cost of microservices and teaching
         engineers to build lighter ones.
@@ -93,14 +99,17 @@ const topCourses = [...courses]
     </ul>
   </section>
 
-  <section>
-    <h2>Standards &amp; community</h2>
-    <ul class="list">
+  <section class="community">
+    <div class="community-intro">
+      <h2>Standards &amp; community</h2>
+      <p>Where I help shape how the field measures and builds greener software.</p>
+    </div>
+    <ul class="community-cards">
       {service.map((r) => (
-        <li class="row">
+        <li>
+          <span class="community-year">{r.data.start.slice(0, 4)}</span>
           <strong>{r.data.organisation}</strong>
           <span>{r.data.title}</span>
-          <span class="muted">{r.data.start.slice(0, 4)}</span>
         </li>
       ))}
     </ul>
@@ -312,6 +321,62 @@ const topCourses = [...courses]
     color: var(--muted);
     font-size: 14px;
   }
+  .hero h1 .accent {
+    color: var(--accent);
+  }
+  .community {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 32px 64px;
+    align-items: start;
+  }
+  .community-intro h2 {
+    margin-top: 0;
+  }
+  .community-intro p {
+    color: var(--ink-2);
+    max-width: 36ch;
+  }
+  .community-cards {
+    grid-column: span 2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+  .community-cards li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px;
+    background: var(--surface);
+    border-radius: 24px;
+  }
+  .community-cards strong {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .community-cards span:not(.community-year) {
+    color: var(--ink-2);
+  }
+  .community-year {
+    align-self: flex-start;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--accent-ink);
+  }
+  @media (max-width: 720px) {
+    .community-cards {
+      grid-column: auto;
+    }
+  }
   .beyond {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -320,6 +385,9 @@ const topCourses = [...courses]
   .block {
     display: flex;
     flex-direction: column;
+    padding: 32px;
+    background: var(--surface);
+    border-radius: 24px;
   }
   .block h2 {
     margin: 0 0 16px;

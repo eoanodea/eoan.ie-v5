@@ -6,6 +6,11 @@ import { formatPeriod } from "~/lib/content";
 const courses = (await getCollection("courses")).sort((a, b) =>
   b.data.start.localeCompare(a.data.start),
 );
+const filters = [
+  ["", "All"],
+  ["academic", "Academic"],
+  ["industry", "Industry & bootcamps"],
+] as const;
 ---
 
 <Base title="Teaching">
@@ -15,19 +20,31 @@ const courses = (await getCollection("courses")).sort((a, b) =>
     coding bootcamps: web fundamentals through to microservices, Kubernetes and empirical research
     methods.
   </p>
-  <ul class="list">
+
+  <fieldset class="filters" data-filters hidden>
+    <legend class="visually-hidden">Filter by kind</legend>
+    {filters.map(([kind, label]) => (
+      <button type="button" data-kind={kind} aria-pressed={kind === "" ? "true" : "false"}>
+        {label}
+      </button>
+    ))}
+  </fieldset>
+
+  <ul class="list" data-items>
     {courses.map((c) => (
-      <li>
+      <li data-kind={c.data.kind}>
         <span class="when">{formatPeriod(c.data.start, c.data.end)}</span>
         <div>
           <strong>{c.data.title}</strong>
           <p>
-            {c.data.organisation} · {c.data.role}
+            {c.data.organisation}, {c.data.role}
           </p>
           {c.data.topics && <p class="topics">{c.data.topics}</p>}
         </div>
         <span>
-          <span class="chip">{c.data.kind === "academic" ? "Academic" : "Industry"}</span>{" "}
+          <span class:list={["chip", c.data.kind]}>
+            {c.data.kind === "academic" ? "Academic" : "Industry"}
+          </span>{" "}
           <span class="chip outline">{c.data.level}</span>
         </span>
       </li>
@@ -35,7 +52,59 @@ const courses = (await getCollection("courses")).sort((a, b) =>
   </ul>
 </Base>
 
+<script>
+  const fieldset = document.querySelector<HTMLFieldSetElement>("[data-filters]");
+  const rows = document.querySelectorAll<HTMLLIElement>("[data-items] > li");
+  if (fieldset) {
+    fieldset.hidden = false;
+    fieldset.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("button");
+      if (!button) return;
+      const kind = button.dataset["kind"] ?? "";
+      for (const b of fieldset.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(b === button));
+      }
+      for (const row of rows) row.hidden = kind !== "" && row.dataset["kind"] !== kind;
+    });
+  }
+</script>
+
 <style>
+  .filters {
+    border: 0;
+    padding: 0;
+    margin: 24px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .filters button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .industry {
+    background: var(--sand);
+  }
+  li strong {
+    font-size: 19px;
+  }
   .lead {
     font-size: 18px;
     color: var(--ink-2);

@@ -10,7 +10,6 @@ themes: [green-operations]
 publications: ["10.1109/icsa66085.2026.00032"]
 image: ./icsa-2026-green-autoscaler-cover.jpg
 imageAlt: "Slide showing the architecture of the spatio-temporal graph model that drives the carbon-aware autoscaler"
-slides: /slides/icsa-2026-green-autoscaler.pdf
 projects: [green-autoscaler]
 ---
 

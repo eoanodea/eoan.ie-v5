@@ -10,7 +10,6 @@ themes: [architecture-decisions]
 publications: ["10.1109/icsa66085.2026.00033"]
 image: ./icsa-2026-llms-refactoring-cover.jpg
 imageAlt: "Slide on the modernisation problem: 60 to 80% of IT budgets go on maintaining existing systems, migrations take 18 to 36 months, and GenAI is predicted to cut modernisation costs by 70%"
-slides: /slides/icsa-2026-llms-refactoring.pdf
 projects: [llms-architectural-refactoring]
 ---
 

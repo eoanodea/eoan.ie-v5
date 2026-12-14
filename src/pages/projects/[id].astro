@@ -2,10 +2,19 @@
 import { render } from "astro:content";
 import Base from "~/layouts/Base.astro";
 import Authors from "~/components/Authors.astro";
+import PrevNext from "~/components/PrevNext.astro";
 import StatusChip from "~/components/StatusChip.astro";
 import Cover from "~/components/Cover.astro";
 import { toBibtex, toShortCitation } from "~/lib/bibtex";
-import { formatPeriod, getProjects, getPublications, getThemes, type Project } from "~/lib/content";
+import {
+  formatPartialDate,
+  formatPeriod,
+  getProjects,
+  getPublications,
+  getThemes,
+  type PrevNextItem,
+  type Project,
+} from "~/lib/content";
 import { profile } from "~/data/profile";
 
 export async function getStaticPaths(): Promise<
@@ -40,6 +49,16 @@ const links = [
   ["Dataset", data.links.dataset],
   ["Site", data.links.site],
 ].filter((l): l is [string, string] => l[1] !== undefined);
+const index = allProjects.findIndex((p) => p.id === project.id);
+const toItem = (p: Project | undefined): PrevNextItem | undefined =>
+  p && {
+    href: `/projects/${p.id}/`,
+    title: p.data.title,
+    meta: formatPartialDate(p.data.date),
+  };
+const prev = toItem(allProjects[index - 1]);
+const next = toItem(allProjects[index + 1]);
+
 const related = data.related.flatMap(({ project: ref, relation }) => {
   const target = allProjects.find((p) => p.id === ref.id);
   return target ? [{ target, relation }] : [];
@@ -188,6 +207,7 @@ const jsonLd = [
         ))}
       </div>
     </div>
+    <PrevNext prev={prev} next={next} noun="project" />
   </article>
 </Base>
 
