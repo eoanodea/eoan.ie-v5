@@ -1,0 +1,54 @@
+---
+import { EUROPE_LAND_PATH } from "~/data/europe-land";
+import { projectPlace } from "~/lib/places-map";
+
+interface Props {
+  lat: number;
+  lng: number;
+  label: string;
+}
+
+const { lat, lng, label } = Astro.props;
+const pin = projectPlace(lat, lng);
+// A window around the pin, wide enough to show the North Sea coast for context.
+const w = 280;
+const h = 200;
+const viewBox = [pin.x - w / 2, pin.y - h / 2, w, h].join(" ");
+---
+
+<svg class="location-map" viewBox={viewBox} role="img" aria-label={`Map showing ${label}`}>
+  <path class="land" d={EUROPE_LAND_PATH}></path>
+  <circle class="halo" cx={pin.x} cy={pin.y} r="8"></circle>
+  <circle class="pin" cx={pin.x} cy={pin.y} r="3.5"></circle>
+  <text x={pin.x + 9} y={pin.y + 3.5}>
+    {label}
+  </text>
+</svg>
+
+<style>
+  .location-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--mint);
+    border-radius: var(--radius);
+  }
+  .land {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 0.5;
+  }
+  .halo {
+    fill: var(--accent);
+    opacity: 0.2;
+  }
+  .pin {
+    fill: var(--ink);
+  }
+  text {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+</style>

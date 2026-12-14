@@ -1,0 +1,30 @@
+---
+import { STATUS_LABELS, type ProjectStatus } from "~/lib/content";
+
+interface Props {
+  status: ProjectStatus;
+}
+
+const { status } = Astro.props;
+---
+
+<span class={`chip status ${status}`}>{STATUS_LABELS[status]}</span>
+
+<style>
+  .in-progress {
+    background: #fbefd2;
+    color: #6b4700;
+  }
+  .under-review {
+    background: #e1ebf7;
+    color: #1d4a80;
+  }
+  .peer-reviewed {
+    background: #cfeedd;
+    color: #155c3c;
+  }
+  .done {
+    background: #e7ebe8;
+    color: #3d5a4f;
+  }
+</style>

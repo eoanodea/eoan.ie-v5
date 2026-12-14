@@ -1,6 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
-import { formatPeriod, getProjects } from "~/lib/content";
+import StatusChip from "~/components/StatusChip.astro";
+import { formatPartialDate, getProjects } from "~/lib/content";
 
 const projects = await getProjects();
 ---
@@ -19,8 +20,8 @@ const projects = await getProjects();
           <strong>{p.data.title}</strong>
           <span>{p.data.summary}</span>
           <span class="meta">
-            <span class="chip">{p.data.status}</span>
-            {formatPeriod(p.data.start, p.data.end)}
+            <StatusChip status={p.data.status} />
+            {formatPartialDate(p.data.date)}
           </span>
         </a>
       </li>

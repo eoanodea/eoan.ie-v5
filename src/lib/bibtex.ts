@@ -32,3 +32,22 @@ export function toBibtex(pub: Pub): string {
   const body = fields.map(([k, v]) => `  ${k} = {${v}}`).join(",\n");
   return `@${entry}{${citeKey(pub)},\n${body}\n}`;
 }
+
+/** "Roberta Capuano" -> "Capuano, R." */
+function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  const last = parts.pop() ?? name;
+  const initials = parts.map((p) => `${p.charAt(0)}.`).join(" ");
+  return initials ? `${last}, ${initials}` : last;
+}
+
+/** A one-line APA-style citation, for places too small for BibTeX. */
+export function toShortCitation(pub: Pub): string {
+  const names = pub.authors.map(shortName);
+  const authors =
+    names.length > 2
+      ? `${names.slice(0, -1).join(", ")}, & ${names.at(-1) ?? ""}`
+      : names.join(" & ");
+  const doi = pub.doi ? ` https://doi.org/${pub.doi}` : "";
+  return `${authors} (${String(pub.year)}). ${pub.title}. ${pub.venue}.${doi}`;
+}

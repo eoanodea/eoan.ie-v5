@@ -1,5 +1,6 @@
 ---
 import Base from "~/layouts/Base.astro";
+import Authors from "~/components/Authors.astro";
 import { explainerFor, getPublications, type PublicationView } from "~/lib/content";
 import { toBibtex } from "~/lib/bibtex";
 
@@ -17,9 +18,32 @@ interface Props {
 const { pub } = Astro.props;
 const { data, note } = pub;
 const explainer = explainerFor(pub);
+const abstract = note?.data.abstract;
+const description = note?.data.tldr ?? abstract?.slice(0, 155).replace(/\s\S*$/, "…") ?? data.title;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  headline: data.title,
+  name: data.title,
+  author: data.authors.map((name) => ({ "@type": "Person", name })),
+  datePublished: data.date,
+  isPartOf: { "@type": "Periodical", name: data.venue },
+  ...(abstract && { abstract }),
+  ...(data.doi && { sameAs: `https://doi.org/${data.doi}`, identifier: `doi:${data.doi}` }),
+  url: new URL(`/publications/${pub.id}/`, Astro.site).href,
+  ...(explainer && {
+    subjectOf: {
+      "@type": "Article",
+      name: explainer.data.title,
+      url: new URL(`/projects/${explainer.id}/`, Astro.site).href,
+    },
+  }),
+};
 ---
 
-<Base title={data.title} description={note?.data.tldr ?? data.title}>
+<Base title={data.title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <article>
     <header>
       <a href="/research/">← Research</a>
@@ -36,7 +60,9 @@ const explainer = explainerFor(pub);
       <aside>
         <dl>
           <dt>Authors</dt>
-          <dd>{data.authors.join(", ")}</dd>
+          <dd>
+            <Authors authors={data.authors} />
+          </dd>
           <dt>Published</dt>
           <dd>
             {data.venue}, {data.year}
@@ -81,12 +107,22 @@ const explainer = explainerFor(pub);
           </section>
         )}
       </aside>
-      {explainer && (
-        <div class="explainer">
-          <p>There’s a plain-language explainer for this paper on its project page.</p>
-          <a class="button" href={`/projects/${explainer.id}/`}>
-            Read the explainer
-          </a>
+      {(abstract ?? explainer) && (
+        <div class="main">
+          {abstract && (
+            <section>
+              <h2>Abstract</h2>
+              <p class="abstract">{abstract}</p>
+            </section>
+          )}
+          {explainer && (
+            <div class="explainer">
+              <p>There’s a plain-language explainer for this paper on its project page.</p>
+              <a class="button" href={`/projects/${explainer.id}/`}>
+                Read the explainer
+              </a>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -135,10 +171,24 @@ const explainer = explainerFor(pub);
     padding: 14px;
     border-radius: 12px;
   }
-  .explainer {
+  .main {
     flex: 1 1 400px;
-    max-width: 560px;
+    max-width: 680px;
+  }
+  .main h2 {
+    margin-top: 0;
+  }
+  .abstract {
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .explainer {
     font-size: 18px;
+  }
+  section + .explainer {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
   }
   .explainer p {
     margin-top: 0;

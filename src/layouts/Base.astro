@@ -1,5 +1,6 @@
 ---
 import "~/styles/global.css";
+import ContactCta from "~/components/ContactCta.astro";
 import { profile } from "~/data/profile";
 
 interface Props {
@@ -50,6 +51,7 @@ const path = Astro.url.pathname;
     <main class="container">
       <slot />
     </main>
+    {!path.startsWith("/contact") && <ContactCta />}
     <footer class="container site-footer">
       <span class="footer-links">
         <span>© {profile.name}</span>

@@ -89,6 +89,11 @@ a {
   color: var(--accent-ink);
 }
 
+/* Author display rules (grid, flex) beat the browser's [hidden] style; keep hidden hidden. */
+[hidden] {
+  display: none !important;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -3,6 +3,14 @@ import { getCollection, type CollectionEntry } from "astro:content";
 export type Theme = CollectionEntry<"themes">;
 export type Talk = CollectionEntry<"talks">;
 export type Project = CollectionEntry<"projects">;
+export type ProjectStatus = Project["data"]["status"];
+
+export const STATUS_LABELS: Record<ProjectStatus, string> = {
+  "in-progress": "In progress",
+  "under-review": "Under review",
+  "peer-reviewed": "Peer reviewed",
+  done: "Done",
+};
 
 export interface PublicationView {
   id: string;
@@ -39,11 +47,10 @@ export function isUpcoming(talk: Talk, now = new Date()): boolean {
   return talk.data.date.getTime() >= now.getTime();
 }
 
+/** Newest first, by each project's single listing date. */
 export async function getProjects(): Promise<Project[]> {
-  const order = { active: 0, done: 1, archived: 2 } as const;
   return published(await getCollection("projects")).sort(
-    (a, b) =>
-      order[a.data.status] - order[b.data.status] || b.data.start.localeCompare(a.data.start),
+    (a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title),
   );
 }
 
@@ -127,8 +134,8 @@ export async function getRecentWork(limit = 6): Promise<FeedItem[]> {
         kind: "Project" as const,
         title: p.data.title,
         href: `/projects/${p.id}/`,
-        date: p.data.start,
-        meta: p.data.status,
+        date: p.data.date,
+        meta: STATUS_LABELS[p.data.status],
       })),
   ];
   return items.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);

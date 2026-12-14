@@ -1,9 +1,164 @@
 ---
 import Base from "~/layouts/Base.astro";
+import LocationMap from "~/components/LocationMap.astro";
+import { location } from "~/data/location";
+import { TOPICS } from "~/lib/contact";
 ---
 
-<Base title="Contact">
-  <h1>Let's talk.</h1>
-  <p>Open to talks, research collaborations and advisory work.</p>
-  <!-- TODO: form service or Cloudflare Worker endpoint (decision pending). -->
+<Base
+  title="Contact"
+  description="Get in touch with Eoan O'Dea about research, talks or industry work."
+>
+  <h1>Let’s talk.</h1>
+  <p class="lede">Open to talks, research collaborations and advisory work.</p>
+
+  <div class="layout">
+    <section id="form" aria-labelledby="form-title">
+      <h2 id="form-title">Send a message</h2>
+      <p class="status sent" data-status="sent" hidden role="status">
+        Thanks, your message is on its way. I’ll reply by email.
+      </p>
+      <p class="status error" data-status="error" hidden role="alert">
+        That didn’t go through. Check the fields and try again.
+      </p>
+      <form method="post" action="/api/contact">
+        <label>
+          Name
+          <input name="name" autocomplete="name" required maxlength="200" />
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autocomplete="email" required maxlength="320" />
+        </label>
+        <label>
+          What’s it about?
+          <select name="topic">
+            {TOPICS.map((t) => (
+              <option>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Message
+          <textarea name="message" rows="7" required maxlength="5000"></textarea>
+        </label>
+        <label class="trap" aria-hidden="true">
+          Leave this empty
+          <input name="website" tabindex="-1" autocomplete="off" />
+        </label>
+        <button type="submit">Send message</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="where-title">
+      <h2 id="where-title">Where I am</h2>
+      <LocationMap lat={location.lat} lng={location.lng} label={location.city} />
+      <address>
+        <strong>{location.institute}</strong>
+        <br />
+        {location.university}, {location.building}
+        <br />
+        {location.street}, {location.postcode} {location.city}
+        <br />
+        {location.country}
+      </address>
+      <p>
+        <a href={location.mapUrl}>Open in OpenStreetMap</a>
+      </p>
+    </section>
+  </div>
 </Base>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  for (const el of document.querySelectorAll<HTMLElement>("[data-status]")) {
+    el.hidden = !params.has(el.dataset["status"] ?? "");
+  }
+</script>
+
+<style>
+  .lede {
+    font-size: 19px;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 48px 64px;
+    margin-top: 48px;
+    align-items: start;
+  }
+  h2 {
+    margin-top: 0;
+  }
+  form {
+    display: grid;
+    gap: 20px;
+  }
+  label {
+    display: grid;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 12px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+  }
+  button {
+    justify-self: start;
+    font: inherit;
+    font-weight: 600;
+    padding: 16px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--accent-ink);
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  .status {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .sent {
+    background: var(--mint);
+  }
+  .error {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+  }
+  address {
+    font-style: normal;
+    margin-top: 24px;
+    line-height: 1.7;
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import { profile } from "~/data/profile";
+
+interface Props {
+  authors: string[];
+}
+
+const { authors } = Astro.props;
+const normalise = (name: string): string => name.replace(/[\u2018\u2019]/g, "'").toLowerCase();
+const me = normalise(profile.name);
+---
+
+{authors.map((name, i) => (
+  <>
+    {i > 0 && ", "}
+    {normalise(name) === me ? <strong class="me">{name}</strong> : name}
+  </>
+))}
+
+<style>
+  .me {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+</style>

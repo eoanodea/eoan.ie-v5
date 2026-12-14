@@ -1,16 +1,17 @@
 ---
 import Base from "~/layouts/Base.astro";
-import { explainerFor, getPublications, getThemes } from "~/lib/content";
+import Authors from "~/components/Authors.astro";
+import { getPublications, getThemes } from "~/lib/content";
 
 const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
 // getPublications() is already sorted newest first.
 const items = pubs.map((p) => ({
   href: `/publications/${p.id}/`,
   title: p.data.title,
-  meta: `${p.data.authors.join(", ")} · ${p.data.venue}`,
+  authors: p.data.authors,
+  venue: p.data.venue,
   date: p.data.date,
   themes: p.themes.map((t) => t.id),
-  explainer: explainerFor(p) !== undefined,
 }));
 ---
 
@@ -38,17 +39,22 @@ const items = pubs.map((p) => ({
       <li data-themes={item.themes.join(" ")}>
         <span class="year">{item.date.slice(0, 4)}</span>
         <a href={item.href}>{item.title}</a>
-        <span class="meta">{item.meta}</span>
+        <span class="meta">
+          <Authors authors={item.authors} />. {item.venue}
+        </span>
         <span class="chip">Paper</span>
-        {item.explainer && <span class="chip dark">Explainer</span>}
       </li>
     ))}
   </ul>
+  <p data-empty hidden>
+    No papers tagged with this theme yet.
+  </p>
 </Base>
 
 <script>
   const fieldset = document.querySelector<HTMLFieldSetElement>("[data-filters]");
   const rows = document.querySelectorAll<HTMLLIElement>("[data-items] > li");
+  const empty = document.querySelector<HTMLParagraphElement>("[data-empty]");
   if (fieldset) {
     fieldset.hidden = false;
     const apply = (theme: string): void => {
@@ -59,6 +65,7 @@ const items = pubs.map((p) => ({
         const themes = (row.dataset["themes"] ?? "").split(" ");
         row.hidden = theme !== "" && !themes.includes(theme);
       }
+      if (empty) empty.hidden = [...rows].some((row) => !row.hidden);
     };
     fieldset.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest("button");
@@ -112,9 +119,5 @@ const items = pubs.map((p) => ({
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--accent-ink);
-  }
-  .dark {
-    background: var(--ink);
-    color: var(--bg);
   }
 </style>

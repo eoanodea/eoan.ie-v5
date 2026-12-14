@@ -1,9 +1,12 @@
 ---
 import { render } from "astro:content";
 import Base from "~/layouts/Base.astro";
+import Authors from "~/components/Authors.astro";
+import StatusChip from "~/components/StatusChip.astro";
 import Cover from "~/components/Cover.astro";
-import { toBibtex } from "~/lib/bibtex";
+import { toBibtex, toShortCitation } from "~/lib/bibtex";
 import { formatPeriod, getProjects, getPublications, getThemes, type Project } from "~/lib/content";
+import { profile } from "~/data/profile";
 
 export async function getStaticPaths(): Promise<
   { params: { id: string }; props: { project: Project } }[]
@@ -23,7 +26,11 @@ const { data } = project;
 const { Content } = await render(project);
 const hasBody = (project.body ?? "").trim() !== "";
 
-const [pubs, themes] = await Promise.all([getPublications(), getThemes()]);
+const [pubs, themes, allProjects] = await Promise.all([
+  getPublications(),
+  getThemes(),
+  getProjects(),
+]);
 const dois = new Set(data.publications.map((d) => d.toLowerCase()));
 const papers = pubs.filter((p) => p.data.doi !== null && dois.has(p.data.doi));
 const themeIds = new Set(data.themes.map((t) => t.id));
@@ -33,14 +40,55 @@ const links = [
   ["Dataset", data.links.dataset],
   ["Site", data.links.site],
 ].filter((l): l is [string, string] => l[1] !== undefined);
+const related = data.related.flatMap(({ project: ref, relation }) => {
+  const target = allProjects.find((p) => p.id === ref.id);
+  return target ? [{ target, relation }] : [];
+});
+
+const url = new URL(`/projects/${project.id}/`, Astro.site).href;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: data.title,
+    description: data.summary,
+    url,
+    author: { "@type": "Person", name: profile.name, url: Astro.site?.href },
+    datePublished: data.date,
+    ...(data.keywords.length > 0 && { keywords: data.keywords.join(", ") }),
+    ...(linkedThemes.length > 0 && { about: linkedThemes.map((t) => t.data.title) }),
+    ...(papers.length > 0 && {
+      isBasedOn: papers.map((p) => ({
+        "@type": "ScholarlyArticle",
+        name: p.data.title,
+        url: p.data.url,
+        ...(p.data.doi && { identifier: `doi:${p.data.doi}` }),
+      })),
+    }),
+  },
+  ...(data.faq.length > 0
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: data.faq.map(({ q, a }) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+      ]
+    : []),
+];
 ---
 
 <Base title={data.title} description={data.summary}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <article>
     <header>
       <a href="/projects/">← Projects</a>
       <p>
-        <span class="chip">{data.status}</span>
+        <StatusChip status={data.status} />
       </p>
       <h1>{data.title}</h1>
       <p class="summary">{data.summary}</p>
@@ -59,6 +107,21 @@ const links = [
               <dd>{data.role}</dd>
             </>
           )}
+          {papers.map((p) => (
+            <>
+              <dt>Paper</dt>
+              <dd>
+                <a href={`/publications/${p.id}/`}>{p.data.title}</a>
+                <span class="venue">
+                  {p.data.venue}, {p.data.year}
+                </span>
+                <details class="cite">
+                  <summary>Cite</summary>
+                  <p>{toShortCitation(p.data)}</p>
+                </details>
+              </dd>
+            </>
+          ))}
         </dl>
         {links.length > 0 && (
           <p class="links">
@@ -82,14 +145,40 @@ const links = [
             <Content />
           </div>
         )}
+        {related.length > 0 && (
+          <section class="block">
+            <h2>How this fits</h2>
+            <ul class="related">
+              {related.map(({ target, relation }) => (
+                <li>
+                  <span class="muted">{relation}</span>
+                  <a href={`/projects/${target.id}/`}>{target.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {data.faq.length > 0 && (
+          <section class="block">
+            <h2>Questions</h2>
+            <dl class="faq">
+              {data.faq.map(({ q, a }) => (
+                <>
+                  <dt>{q}</dt>
+                  <dd>{a}</dd>
+                </>
+              ))}
+            </dl>
+          </section>
+        )}
         {papers.map((p) => (
-          <section class="paper">
+          <section class="block paper">
             <h2>The paper</h2>
             <p>
               <a href={`/publications/${p.id}/`}>{p.data.title}</a>
             </p>
             <p class="muted">
-              {p.data.authors.join(", ")}. {p.data.venue}, {p.data.year}.
+              <Authors authors={p.data.authors} />. {p.data.venue}, {p.data.year}.
             </p>
             <details>
               <summary>Cite</summary>
@@ -133,6 +222,22 @@ const links = [
   dd {
     margin: 4px 0 0;
   }
+  .venue {
+    display: block;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .cite {
+    margin-top: 6px;
+  }
+  .cite summary {
+    cursor: pointer;
+  }
+  .cite p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
   .links {
     display: flex;
     flex-wrap: wrap;
@@ -146,13 +251,58 @@ const links = [
     font-size: 18px;
     line-height: 1.75;
   }
-  .prose + .paper {
+  .prose :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 32px auto 8px;
+    background: #fff;
+    border-radius: 8px;
+  }
+  /* A figure is an image paragraph followed by an italic caption paragraph. */
+  .prose :global(p:has(> img) + p > em:only-child) {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .prose :global(h2) {
+    margin-top: 48px;
+  }
+  .block {
     margin-top: 48px;
     padding-top: 24px;
     border-top: 1px solid var(--line);
   }
-  .paper h2 {
+  .main > .block:first-child {
     margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .block h2 {
+    margin-top: 0;
+  }
+  .related {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .related li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 8px 0;
+  }
+  .related a {
+    font-weight: 600;
+  }
+  .faq dt {
+    font-size: 17px;
+    color: var(--ink);
+    margin-top: 20px;
+  }
+  .faq dd {
+    margin: 6px 0 0;
+    color: var(--ink-2);
   }
   .paper a {
     font-weight: 600;

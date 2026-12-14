@@ -55,6 +55,8 @@ const publicationNotes = defineCollection({
   schema: z.object({
     doi,
     tldr: z.string().optional(),
+    /** The paper's own abstract, copied verbatim. Shown on the publication page. */
+    abstract: z.string().optional(),
     themes,
     hidden: z.boolean().default(false),
     video: z.url().optional(),
@@ -70,7 +72,9 @@ const projects = defineCollection({
       .object({
         title: z.string(),
         summary: z.string(),
-        status: z.enum(["active", "done", "archived"]),
+        status: z.enum(["in-progress", "under-review", "peer-reviewed", "done"]),
+        /** The one date the project is listed and sorted by, e.g. when its paper came out. */
+        date: partialDate,
         start: partialDate,
         end: partialDate.optional(),
         role: z.string().optional(),
@@ -83,6 +87,14 @@ const projects = defineCollection({
           .default({}),
         themes,
         publications: z.array(doi).default([]),
+        /** Search terms people would use, in their words. Feeds meta keywords and JSON-LD. */
+        keywords: z.array(z.string()).default([]),
+        /** Short questions and answers, shown on the page and emitted as FAQPage JSON-LD. */
+        faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+        /** How this project connects to others, e.g. "Grew into" or "Started from". */
+        related: z
+          .array(z.object({ project: reference("projects"), relation: z.string() }))
+          .default([]),
         featured: z.boolean().default(false),
         draft: z.boolean().default(false),
         ...cover(image),

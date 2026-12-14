@@ -1,0 +1,55 @@
+---
+/** Pre-footer call to action, shown on every page except /contact/ (see Base.astro). */
+---
+
+<section class="contact-cta container" aria-labelledby="contact-cta-title">
+  <h2 id="contact-cta-title">Have something in mind? Let’s talk.</h2>
+  <p>Open to talks, research collaborations and advisory work.</p>
+  <a class="button" href="/contact/">
+    Get in touch
+  </a>
+</section>
+
+<style>
+  .contact-cta {
+    margin-block: 120px 40px;
+    text-align: center;
+  }
+  h2 {
+    font-size: clamp(36px, 5vw, 56px);
+    max-width: 18ch;
+    margin: 0 auto 16px;
+  }
+  p {
+    margin: 0 auto 32px;
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+  .button {
+    display: inline-block;
+    padding: 16px 24px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 150ms ease;
+  }
+  .button:hover {
+    background: var(--accent-ink);
+  }
+  .button:active {
+    transform: translateY(1px);
+  }
+  .button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button {
+      transition: none;
+    }
+  }
+</style>
