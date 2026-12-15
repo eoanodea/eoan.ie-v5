@@ -1,5 +1,6 @@
 ---
 import "~/styles/global.css";
+import Analytics from "~/components/Analytics.astro";
 import ContactCta from "~/components/ContactCta.astro";
 import SocialLinks from "~/components/SocialLinks.astro";
 import { profile } from "~/data/profile";
@@ -107,10 +108,11 @@ const personJsonLd =
         <SocialLinks />
       </span>
       <span class="footer-links">
-        <span>No tracking</span>
+        <a href="/privacy/">Privacy</a>
         <a href={profile.wikidata}>Wikidata</a>
       </span>
     </footer>
+    <Analytics />
   </body>
 </html>
 

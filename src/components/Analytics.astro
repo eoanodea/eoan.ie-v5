@@ -1,0 +1,18 @@
+---
+/**
+ * Cloudflare Web Analytics: cookieless, so no consent bar is needed.
+ * Set PUBLIC_CF_ANALYTICS_TOKEN at build time (Cloudflare dashboard > Web Analytics > site > JS
+ * snippet token). Without it nothing renders. Don't also turn on the automatic setup in the
+ * Pages project, or the beacon may load twice.
+ */
+const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
+---
+
+{token && (
+  <script
+    is:inline
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token })}
+  />
+)}
