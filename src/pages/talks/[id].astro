@@ -30,7 +30,13 @@ const date = new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "long", y
 const kindLabel = data.kind.replace("-", " ");
 ---
 
-<Base title={data.title} description={`${data.title}, ${data.event}, ${data.city}`}>
+<Base
+  title={data.title}
+  description={`${data.title}, ${data.event}, ${data.city}`}
+  image={data.image}
+  imageAlt={data.imageAlt}
+  type="article"
+>
   <article>
     <header>
       <a class="back" href="/talks/">

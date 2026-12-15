@@ -14,7 +14,10 @@ const sections: { heading: string | undefined; items: Talk[] }[] = [
 ];
 ---
 
-<Base title="Talks">
+<Base
+  title="Talks"
+  description="Conference and seminar talks by Eoan O'Dea on the energy use of software architecture."
+>
   <h1>Talks</h1>
   <p>Conference and seminar talks on the energy use of software architecture.</p>
   {talks.length === 0 && <p>Nothing listed yet.</p>}

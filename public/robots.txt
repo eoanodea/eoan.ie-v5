@@ -1,0 +1,8 @@
+# eoan.ie
+# Plain-text summaries for language models: https://eoan.ie/llms.txt
+# (full content: https://eoan.ie/llms-full.txt)
+
+User-agent: *
+Allow: /
+
+Sitemap: https://eoan.ie/sitemap-index.xml

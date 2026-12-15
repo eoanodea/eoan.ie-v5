@@ -101,7 +101,13 @@ const jsonLd = [
 ];
 ---
 
-<Base title={data.title} description={data.summary}>
+<Base
+  title={data.title}
+  description={data.summary}
+  image={data.image}
+  imageAlt={data.imageAlt}
+  type="article"
+>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <article>
     <header>

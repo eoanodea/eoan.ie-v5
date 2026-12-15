@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import "~/styles/global.css";
 import Analytics from "~/components/Analytics.astro";
 import ContactCta from "~/components/ContactCta.astro";
@@ -8,9 +10,23 @@ import { profile } from "~/data/profile";
 interface Props {
   title?: string;
   description?: string;
+  /** Share image (Open Graph, X/Twitter). Falls back to /og-default.png. */
+  image?: ImageMetadata | undefined;
+  imageAlt?: string | undefined;
+  /** "article" for detail pages, "website" otherwise. */
+  type?: "website" | "article";
+  /** Keep the page out of search results (e.g. 404). */
+  noindex?: boolean;
 }
 
-const { title, description = "Eoan O'Dea: researcher in software sustainability." } = Astro.props;
+const {
+  title,
+  description = "Eoan O'Dea: researcher in software sustainability.",
+  image,
+  imageAlt,
+  type = "website",
+  noindex = false,
+} = Astro.props;
 const fullTitle = title
   ? `${title} · ${profile.name}`
   : `${profile.name} · Software sustainability`;
@@ -22,6 +38,25 @@ const nav = [
   ["/about/", "About"],
 ] as const;
 const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site).href;
+
+// Share card: a cover image cropped to 1200x630 when the page has one, otherwise the site card.
+const share = image
+  ? {
+      src: new URL(
+        (await getImage({ src: image, width: 1200, height: 630, fit: "cover", format: "jpg" })).src,
+        Astro.site,
+      ).href,
+      width: 1200,
+      height: 630,
+      alt: imageAlt ?? fullTitle,
+    }
+  : {
+      src: new URL("/og-default.png", Astro.site).href,
+      width: 1200,
+      height: 630,
+      alt: `${profile.name}: ${profile.tagline}`,
+    };
 
 // Person structured data on the pages that are about Eoan, so search and AI engines can
 // tie the site to his other profiles.
@@ -30,6 +65,7 @@ const personJsonLd =
     ? {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": new URL("/#person", Astro.site).href,
         name: profile.name,
         url: new URL("/", Astro.site).toString(),
         jobTitle: "PhD researcher in software sustainability",
@@ -50,8 +86,28 @@ const personJsonLd =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#12352b" />
+    <link rel="alternate" type="application/rss+xml" title={profile.name} href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_IE" />
+    <meta property="og:title" content={title ?? fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share.src} />
+    <meta property="og:image:width" content={String(share.width)} />
+    <meta property="og:image:height" content={String(share.height)} />
+    <meta property="og:image:alt" content={share.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     {personJsonLd && <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />}
     <script is:inline>
       // Entrance animations (see "Entrance animations" in global.css). Opt in before first paint

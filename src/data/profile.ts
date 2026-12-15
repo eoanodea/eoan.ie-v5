@@ -1,8 +1,10 @@
 /** Profile links. Leave one as "" to hide it everywhere. */
-const links: Record<"linkedin" | "scholar" | "orcid" | "github" | "university", string> = {
+const links: Record<"linkedin" | "scholar" | "orcid" | "dblp" | "github" | "university", string> = {
   linkedin: "https://www.linkedin.com/in/eoanodea/",
   scholar: "https://scholar.google.com/citations?user=MSJdQmQAAAAJ",
   orcid: "https://orcid.org/0009-0009-0469-1092",
+  /** e.g. https://dblp.org/pid/123/4567 once dblp has an author page. */
+  dblp: "",
   github: "https://github.com/eoanodea",
   university: "https://research.rug.nl/en/persons/eoan-odea/",
 };

@@ -17,6 +17,7 @@ const PROFILE_LABELS: Record<keyof typeof profile.links, string> = {
   linkedin: "LinkedIn",
   scholar: "Google Scholar",
   orcid: "ORCID",
+  dblp: "dblp",
   github: "GitHub",
   university: "University of Groningen research profile",
 };
