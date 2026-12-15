@@ -21,6 +21,7 @@
   /* Height of the sticky site header; sticky elements sit below it. */
   --header-h: 81px;
   --max: 1200px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -104,6 +105,28 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Entrance animations. Base.astro adds .motion to <html> only when JavaScript runs and the
+   visitor has not asked for reduced motion, so without either everything is simply visible.
+   Revealable: each direct child of <main>, the children of [data-stagger], and [data-reveal]. */
+.motion
+  :where(
+    main > :not([data-stagger], script),
+    [data-stagger] > :not([data-stagger]),
+    [data-reveal]
+  ) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.motion .revealed {
+  opacity: 1;
+  transform: none;
 }
 
 @media (max-width: 760px) {

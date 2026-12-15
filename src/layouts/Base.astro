@@ -52,6 +52,20 @@ const personJsonLd =
     <link rel="canonical" href={new URL(path, Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {personJsonLd && <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />}
+    <script is:inline>
+      // Entrance animations (see "Entrance animations" in global.css). Opt in before first paint
+      // so content never flashes; if the reveal script has not started within 2s, show everything.
+      if (
+        "IntersectionObserver" in window &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        const root = document.documentElement;
+        root.classList.add("motion");
+        setTimeout(() => {
+          if (!root.classList.contains("motion-ready")) root.classList.remove("motion");
+        }, 2000);
+      }
+    </script>
   </head>
   <body>
     <div class="header-bar">
@@ -101,6 +115,33 @@ const personJsonLd =
 </html>
 
 <script>
+  // Entrance animations: fade each revealable block up as it scrolls into view, staggering
+  // blocks that appear together (such as everything above the fold on load).
+  const root = document.documentElement;
+  if (root.classList.contains("motion")) {
+    root.classList.add("motion-ready");
+    const targets = document.querySelectorAll<HTMLElement>(
+      "main > :not([data-stagger], script), [data-stagger] > :not([data-stagger]), [data-reveal]",
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entering = entries
+          .filter((entry) => entry.isIntersecting)
+          .map((entry) => entry.target as HTMLElement)
+          .sort((a, b) =>
+            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+          );
+        entering.forEach((el, i) => {
+          el.style.setProperty("--reveal-delay", `${Math.min(i, 5) * 80}ms`);
+          el.classList.add("revealed");
+          observer.unobserve(el);
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+
   // Mobile menu. Without JavaScript the nav simply stays visible and wraps.
   const header = document.querySelector<HTMLElement>("[data-header]");
   const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
