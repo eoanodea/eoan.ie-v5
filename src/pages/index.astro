@@ -4,15 +4,21 @@ import { getCollection } from "astro:content";
 import headshot from "~/assets/headshot.jpg";
 import Base from "~/layouts/Base.astro";
 import { profile } from "~/data/profile";
-import { getProjects, getRecentWork, getThemes } from "~/lib/content";
+import { getProjects, getPublications, getRecentWork, getThemes } from "~/lib/content";
 
-const [roles, themes, recent, projects, courses] = await Promise.all([
+const [roles, themes, recent, projects, courses, pubs] = await Promise.all([
   getCollection("roles"),
   getThemes(),
   getRecentWork(6),
   getProjects(),
   getCollection("courses"),
+  getPublications(),
 ]);
+// A theme with no papers yet would open an empty filtered list, so it links to all publications.
+const themeHref = (id: string): string =>
+  pubs.some((p) => p.themes.some((t) => t.id === id))
+    ? `/publications/?theme=${id}`
+    : "/publications/";
 const service = roles.filter((r) => r.data.kind === "service");
 const company = roles.find((r) => r.data.kind === "industry");
 const featured = projects.find((p) => p.data.featured);
@@ -23,7 +29,7 @@ const topCourses = [...courses]
   .slice(0, 4);
 ---
 
-<Base description="Eoan O'Dea researches the energy use of software architecture and microservices at the University of Groningen and Università dell'Aquila. Papers, talks, teaching and plain-language explainers.">
+<Base description="Eoan O'Dea researches software sustainability: the energy use of software architecture and microservices at the University of Groningen and Università dell'Aquila. Papers, talks, teaching and plain-language explainers.">
   <section class="hero" data-stagger>
     <div class="hero-text" data-stagger>
       <h1>
@@ -32,8 +38,8 @@ const topCourses = [...courses]
         )}
       </h1>
       <p class="intro">
-        I’m {profile.name}, a PhD researcher measuring the energy cost of microservices and teaching
-        engineers to build lighter ones.
+        I’m {profile.name}, a PhD researcher in software sustainability. I measure the energy cost
+        of microservices and teach engineers to build greener ones.
       </p>
       <div class="actions">
         <a class="button primary" href="/publications/">
@@ -55,7 +61,7 @@ const topCourses = [...courses]
         fetchpriority="high"
       />
       <figcaption>
-        <strong>PhD researcher</strong>
+        <strong>PhD researcher, software sustainability</strong>
         <br />
         Groningen and L’Aquila
       </figcaption>
@@ -76,7 +82,7 @@ const topCourses = [...courses]
     <ul class="themes">
       {themes.map((t) => (
         <li>
-          <a href={`/publications/?theme=${t.id}`}>
+          <a href={themeHref(t.id)}>
             <span class="theme-title">{t.data.title}</span>
             <span class="theme-blurb">{t.data.blurb}</span>
           </a>
@@ -108,7 +114,9 @@ const topCourses = [...courses]
       {service.map((r) => (
         <li>
           <span class="community-year">{r.data.start.slice(0, 4)}</span>
-          <strong>{r.data.organisation}</strong>
+          <strong>
+            {r.data.url ? <a href={r.data.url}>{r.data.organisation}</a> : r.data.organisation}
+          </strong>
           <span>{r.data.title}</span>
         </li>
       ))}
@@ -141,7 +149,7 @@ const topCourses = [...courses]
         Lecturing and teaching assistance at universities and industry bootcamps, from web
         development to MSc software architecture.
       </p>
-      <ul class="items">
+      <ul class="items stacked">
         {topCourses.map((c) => (
           <li>
             {c.data.title}
@@ -380,6 +388,33 @@ const topCourses = [...courses]
     font-weight: 500;
     line-height: 1.2;
   }
+  .community-cards li:has(a) {
+    position: relative;
+  }
+  .community-cards a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole card is the link target. */
+  .community-cards a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .community-cards a:hover,
+  .community-cards a:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+  .community-cards a:focus-visible {
+    outline: none;
+  }
+  .community-cards a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
   .community-cards span:not(.community-year) {
     color: var(--ink-2);
   }
@@ -435,6 +470,11 @@ const topCourses = [...courses]
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 500;
+  }
+  /* Teaching: the institution always sits on its own line. */
+  .items.stacked li {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .items .muted {
     font-family: var(--font-body);

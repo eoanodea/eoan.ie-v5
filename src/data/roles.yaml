@@ -21,6 +21,7 @@
   inHero: false
 - id: gsf-sci-web
   organisation: Green Software Foundation
+  url: https://greensoftware.foundation/standards/sci-web/
   title: SCI for Web working group member
   kind: service
   start: "2026-01"
@@ -28,6 +29,7 @@
   inHero: true
 - id: ecsa-pc-2027
   organisation: ECSA 2027
+  url: https://conf.researchr.org/home/ecsa-2027
   title: Programme committee member
   kind: service
   start: "2027"
