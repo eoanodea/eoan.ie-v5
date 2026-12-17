@@ -238,7 +238,15 @@ export function change(now: number, before: number): string {
 
 function list(items: [string, number][], unit: string): string[] {
   if (items.length === 0) return ["  • none"];
-  return items.map(([k, v]) => `  • ${k}: ${num(v)} ${unit}`);
+  return items.map(([k, v]) => `  • ${k}: ${num(v)} ${v === 1 ? unit.replace(/s$/, "") : unit}`);
+}
+
+const regions = new Intl.DisplayNames(["en-IE"], { type: "region" });
+
+/** Web Analytics gives ISO country codes ("US"); show names. */
+export function countryName(code: string): string {
+  if (!/^[A-Z]{2}$/.test(code)) return code || "Unknown";
+  return regions.of(code) ?? code;
 }
 
 const fmtDay = (d: Date): string =>
@@ -264,7 +272,10 @@ export function renderReport(current: Week, previous: Week, site = "eoan.ie"): s
     "Sent by AI assistants (people clicking a link in an answer):",
     ...list(h.aiReferrals, "visits"),
     "Top countries:",
-    ...list(h.countries, "visits"),
+    ...list(
+      h.countries.map(([c, v]) => [countryName(c), v]),
+      "visits",
+    ),
     "",
     "*Agents* (Cloudflare request logs, by user agent)",
   ];

@@ -5,6 +5,7 @@ import {
   AGENT_FILTER,
   change,
   classifyAgent,
+  countryName,
   isAiReferrer,
   lastTwoWeeks,
   renderReport,
@@ -70,4 +71,10 @@ void test("summarises a fixture week", async () => {
   const text = renderReport(week(raw.current), week(raw.previous));
   assert.ok(text.startsWith("*eoan.ie weekly report, 7 Dec to 13 Dec*"));
   assert.ok(text.includes("Visits: 57 (+43% on last week)"));
+});
+
+void test("names countries from ISO codes", () => {
+  assert.equal(countryName("IE"), "Ireland");
+  assert.equal(countryName(""), "Unknown");
+  assert.equal(countryName("Ireland"), "Ireland");
 });
