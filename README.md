@@ -41,6 +41,23 @@ Set an `OPENALEX_API_KEY` repo secret to get your own OpenAlex budget instead of
 
 Note: GitHub disables scheduled workflows in public repos after 60 days without repository activity.
 
+## Weekly report
+
+`.github/workflows/weekly-report.yml` runs `scripts/weekly-report.ts` every Monday at 07:00 UTC and posts
+last week (Monday to Sunday, UTC) to Slack, against the week before:
+
+- **People**, from Cloudflare Web Analytics (the JS beacon): visits, page views, top pages, referrers,
+  visits sent by AI assistants (chatgpt.com, perplexity.ai, claude.ai and others), countries.
+- **Agents**, from the zone's request logs (`httpRequestsAdaptiveGroups`) sorted by user agent: AI
+  assistants fetching for a person, AI search indexers, AI training crawlers, search engines and other
+  bots, with blocked counts, the pages AI agents read most, and who fetched `/llms.txt`, `/llms-full.txt`
+  and `/robots.txt`. Agents that drive a real browser send a Chrome user agent and aren't counted.
+
+The agents half needs eoan.ie proxied through Cloudflare (orange cloud). Logic is in `src/lib/traffic.ts`
+with tests. Run `npm run report -- --dry-run` to print instead of posting, or
+`npm run report -- --input scripts/fixtures/traffic-weeks.json` offline. Repo secrets it needs are in
+`.env.example`. The repo is public, so the report is posted and never printed in CI.
+
 ## Not done yet
 
 - Real design (canvas: homepage, research, publication, about, teaching artboards)

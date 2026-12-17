@@ -1,0 +1,32 @@
+{
+  "current": {
+    "start": "2026-12-07T00:00:00.000Z",
+    "end": "2026-12-14T00:00:00.000Z",
+    "pageviews": [
+      { "path": "/", "referer": "", "country": "Ireland", "views": 40, "visits": 30 },
+      { "path": "/", "referer": "www.linkedin.com", "country": "Netherlands", "views": 22, "visits": 18 },
+      { "path": "/projects/green-autoscaler/", "referer": "chatgpt.com", "country": "Germany", "views": 6, "visits": 5 },
+      { "path": "/publications/", "referer": "scholar.google.com", "country": "Netherlands", "views": 9, "visits": 4 },
+      { "path": "/about/", "referer": "eoan.ie", "country": "Ireland", "views": 12, "visits": 0 }
+    ],
+    "requests": [
+      { "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)", "path": "/projects/green-autoscaler/", "status": 200, "count": 14 },
+      { "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)", "path": "/robots.txt", "status": 200, "count": 3 },
+      { "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "path": "/llms-full.txt", "status": 200, "count": 2 },
+      { "userAgent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; +https://openai.com/bot)", "path": "/about/", "status": 200, "count": 4 },
+      { "userAgent": "Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)", "path": "/", "status": 403, "count": 25 },
+      { "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "path": "/", "status": 200, "count": 30 },
+      { "userAgent": "python-requests/2.32.3", "path": "/wp-login.php", "status": 404, "count": 12 }
+    ]
+  },
+  "previous": {
+    "start": "2026-11-30T00:00:00.000Z",
+    "end": "2026-12-07T00:00:00.000Z",
+    "pageviews": [
+      { "path": "/", "referer": "", "country": "Ireland", "views": 50, "visits": 40 }
+    ],
+    "requests": [
+      { "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "path": "/", "status": 200, "count": 30 }
+    ]
+  }
+}
