@@ -4,6 +4,8 @@ import LocationMap from "~/components/LocationMap.astro";
 import SocialLinks from "~/components/SocialLinks.astro";
 import { location } from "~/data/location";
 import { TOPICS } from "~/lib/contact";
+
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
 ---
 
 <Base
@@ -20,7 +22,7 @@ import { TOPICS } from "~/lib/contact";
         Thanks, your message is on its way. I’ll reply by email.
       </p>
       <p class="status error" data-status="error" hidden role="alert">
-        That didn’t go through. Check the fields and try again.
+        That didn’t go through. Check the fields, complete the check above the button and try again.
       </p>
       <form method="post" action="/api/contact">
         <label>
@@ -47,6 +49,9 @@ import { TOPICS } from "~/lib/contact";
           Leave this empty
           <input name="website" tabindex="-1" autocomplete="off" />
         </label>
+        {turnstileKey && (
+          <div class="cf-turnstile" data-sitekey={turnstileKey} data-size="flexible" />
+        )}
         <button type="submit">Send message</button>
       </form>
     </section>
@@ -71,6 +76,10 @@ import { TOPICS } from "~/lib/contact";
     </section>
   </div>
 </Base>
+
+{turnstileKey && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+)}
 
 <script>
   const params = new URLSearchParams(location.search);

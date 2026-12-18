@@ -6,7 +6,7 @@ import { profile } from "~/data/profile";
 <Base title="Privacy" description="What this site collects and why.">
   <article class="prose">
     <h1>Privacy</h1>
-    <p class="updated">Last updated 15 December 2026</p>
+    <p class="updated">Last updated 18 December 2026</p>
 
     <p>
       This site belongs to {profile.name}, who is responsible for the data it collects. Questions or
@@ -25,6 +25,13 @@ import { profile } from "~/data/profile";
     <p>
       When you send a message, your name, email address, topic and message are delivered to me
       through Slack. I use them only to reply, and delete them when the conversation is done.
+    </p>
+    <p>
+      To keep out spam, the form uses Cloudflare Turnstile. It loads only on the contact page and
+      checks signals from your browser to tell people from bots. Cloudflare says it uses this data
+      only to detect bots, not to profile or target you, and any cookie it sets is strictly
+      necessary for that check. See the{" "}
+      <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy addendum</a>.
     </p>
 
     <h2>Hosting</h2>

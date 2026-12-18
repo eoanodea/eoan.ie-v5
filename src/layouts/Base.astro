@@ -74,7 +74,7 @@ const personJsonLd =
           { "@type": "CollegeOrUniversity", name: "Università dell'Aquila" },
         ],
         identifier: `https://orcid.org/${profile.orcid}`,
-        sameAs: [...Object.values(profile.links).filter((l) => l !== ""), profile.wikidata],
+        sameAs: Object.values(profile.links).filter((l) => l !== ""),
       }
     : undefined;
 ---
@@ -165,7 +165,6 @@ const personJsonLd =
       </span>
       <span class="footer-links">
         <a href="/privacy/">Privacy</a>
-        <a href={profile.wikidata}>Wikidata</a>
       </span>
     </footer>
     <Analytics />

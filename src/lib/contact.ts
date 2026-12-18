@@ -54,3 +54,30 @@ export function toSlackPayload(m: ContactMessage): { text: string } {
     ].join("\n"),
   };
 }
+
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+/**
+ * Checks a Cloudflare Turnstile token server-side. Tokens are single-use and expire after
+ * 5 minutes. Any network or parse failure counts as not verified.
+ */
+export async function verifyTurnstile(
+  token: string,
+  secret: string,
+  ip: string | null,
+  fetchFn: typeof fetch = fetch,
+): Promise<boolean> {
+  if (token === "" || token.length > 2048) return false;
+  const body = new FormData();
+  body.set("secret", secret);
+  body.set("response", token);
+  if (ip !== null) body.set("remoteip", ip);
+  try {
+    const res = await fetchFn(SITEVERIFY, { method: "POST", body });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { success?: unknown };
+    return data.success === true;
+  } catch {
+    return false;
+  }
+}
