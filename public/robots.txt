@@ -1,8 +1,13 @@
 # eoan.ie
 # Plain-text summaries for language models: https://eoan.ie/llms.txt
 # (full content: https://eoan.ie/llms-full.txt)
-
+#
+# Content Signals (https://contentsignals.org/):
+#   search   = building a search index and showing links/excerpts
+#   ai-input = using content as input to AI answers (RAG, grounding)
+#   ai-train = training or fine-tuning AI models
+# All three are permitted.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
-
 Sitemap: https://eoan.ie/sitemap-index.xml
