@@ -8,8 +8,6 @@ kind: conference
 audience: academic
 themes: [measuring-energy, energy-smells]
 publications: ["10.1109/icsa-c65153.2025.00031"]
-image: ./icsa-2025-early-career-track-cover.jpg
-imageAlt: "Objectives slide with three steps: develop a microservice energy analyser, create a greening framework, and evaluate how well it works"
 projects: [phd-plan]
 ---
 

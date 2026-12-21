@@ -12,6 +12,8 @@ import {
   STATUS_LABELS,
 } from "~/lib/content";
 import type { LlmsDocument, LlmsSite } from "~/lib/llms";
+import { chartsToMarkdown } from "~/lib/charts";
+import { charts } from "~/data/charts";
 
 const PROFILE_LABELS: Record<keyof typeof profile.links, string> = {
   linkedin: "LinkedIn",
@@ -140,7 +142,7 @@ export async function getLlmsContent(site: URL): Promise<{ site: LlmsSite; docs:
         `Summary: ${p.data.summary}`,
       ],
       body: [
-        p.body ?? "",
+        chartsToMarkdown(p.body ?? "", charts),
         p.data.faq.length === 0
           ? ""
           : `## FAQ\n\n${p.data.faq.map((f) => `**${f.q}** ${f.a}`).join("\n\n")}`,

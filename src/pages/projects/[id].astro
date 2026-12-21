@@ -5,6 +5,7 @@ import Authors from "~/components/Authors.astro";
 import PrevNext from "~/components/PrevNext.astro";
 import StatusChip from "~/components/StatusChip.astro";
 import Cover from "~/components/Cover.astro";
+import Chart from "~/components/Chart.astro";
 import { toBibtex, toShortCitation } from "~/lib/bibtex";
 import {
   formatPartialDate,
@@ -170,7 +171,8 @@ const jsonLd = [
       <div class="main">
         {hasBody && (
           <div class="prose">
-            <Content />
+            {/* eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- typescript-eslint can't type .astro imports */}
+            <Content components={{ Chart }} />
           </div>
         )}
         {related.length > 0 && (
@@ -293,7 +295,8 @@ const jsonLd = [
     border-radius: 8px;
   }
   /* A figure is an image paragraph followed by an italic caption paragraph. */
-  .prose :global(p:has(> img) + p > em:only-child) {
+  .prose :global(p:has(> img) + p > em:only-child),
+  .prose :global(.chart + p > em:only-child) {
     display: block;
     font-size: 14px;
     color: var(--muted);

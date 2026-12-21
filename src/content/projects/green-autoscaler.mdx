@@ -46,9 +46,9 @@ The team built an autoscaler using a type of machine learning model (a spatio-te
 
 ## What we found
 
-![Bar charts comparing application energy use for the standard autoscaler and four model variants across three benchmark apps and several threshold settings](../../assets/projects/green-autoscaler/ga-energy.png)
+<Chart id="autoscaler-carbon" />
 
-_Energy use per app for the standard Kubernetes autoscaler (HPA) and the model variants._
+_Carbon emitted per app at three grid carbon intensities: the standard Kubernetes autoscaler (HPA) against the four model variants. The 24% and 17% headline figures average the best variant for each app._
 
 - About 24% lower carbon emissions in high-carbon regions and 17% in low-carbon regions, compared with the standard Kubernetes autoscaler.
 - On cleaner grids, response times stayed comparable.

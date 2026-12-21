@@ -4,9 +4,7 @@ event: Example Conference
 date: 2026-01-01
 city: Groningen
 kind: conference
-# Optional cover image, stored next to this file. imageAlt is required with it.
-# image: ./example-cover.jpg
-# imageAlt: Speaking at Example Conference
+# The cover and share image are generated from these fields (src/lib/talk-cover.ts).
 # Related papers by bare DOI:
 # publications: ["10.1109/icsa.2026.33"]
 draft: true

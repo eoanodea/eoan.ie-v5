@@ -12,6 +12,8 @@ interface Props {
   description?: string;
   /** Share image (Open Graph, X/Twitter). Falls back to /og-default.png. */
   image?: ImageMetadata | undefined;
+  /** Share image already sized 1200x630, by site path (e.g. a generated talk cover). Used when there is no `image`. */
+  imageUrl?: string | undefined;
   imageAlt?: string | undefined;
   /** "article" for detail pages, "website" otherwise. */
   type?: "website" | "article";
@@ -23,6 +25,7 @@ const {
   title,
   description = "Eoan O'Dea: researcher in software sustainability.",
   image,
+  imageUrl,
   imageAlt,
   type = "website",
   noindex = false,
@@ -51,12 +54,19 @@ const share = image
       height: 630,
       alt: imageAlt ?? fullTitle,
     }
-  : {
-      src: new URL("/og-default.png", Astro.site).href,
-      width: 1200,
-      height: 630,
-      alt: `${profile.name}: ${profile.tagline}`,
-    };
+  : imageUrl
+    ? {
+        src: new URL(imageUrl, Astro.site).href,
+        width: 1200,
+        height: 630,
+        alt: imageAlt ?? fullTitle,
+      }
+    : {
+        src: new URL("/og-default.png", Astro.site).href,
+        width: 1200,
+        height: 630,
+        alt: `${profile.name}: ${profile.tagline}`,
+      };
 
 // Person structured data on the pages that are about Eoan, so search and AI engines can
 // tie the site to his other profiles.

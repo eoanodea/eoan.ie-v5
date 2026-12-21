@@ -4,6 +4,9 @@ import { Image } from "astro:assets";
 
 interface Props {
   image?: ImageMetadata | undefined;
+  /** A generated image's URL (e.g. a talk cover), used when there is no `image`. Its pixel size is `srcSize`. */
+  src?: string | undefined;
+  srcSize?: { width: number; height: number };
   alt?: string | undefined;
   /** Shown in the empty frame when there is no image. */
   label: string;
@@ -12,7 +15,16 @@ interface Props {
   eager?: boolean;
 }
 
-const { image, alt, label, width = 1200, ratio = "16 / 9", eager = false } = Astro.props;
+const {
+  image,
+  src,
+  srcSize,
+  alt,
+  label,
+  width = 1200,
+  ratio = "16 / 9",
+  eager = false,
+} = Astro.props;
 ---
 
 <figure class="cover" style={`aspect-ratio: ${ratio}`}>
@@ -23,6 +35,16 @@ const { image, alt, label, width = 1200, ratio = "16 / 9", eager = false } = Ast
       width={width}
       loading={eager ? "eager" : "lazy"}
       fetchpriority={eager ? "high" : "auto"}
+    />
+  ) : src ? (
+    <img
+      src={src}
+      alt={alt ?? ""}
+      width={srcSize?.width}
+      height={srcSize?.height}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : "auto"}
+      decoding="async"
     />
   ) : (
     <span class="placeholder" aria-hidden="true">

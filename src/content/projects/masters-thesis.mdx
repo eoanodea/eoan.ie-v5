@@ -41,7 +41,7 @@ Software runs on hardware that uses electricity, and the way a system is structu
 
 I took TicketMonster, an open-source ticket-selling app that exists as both a monolith and microservices, and ran three realistic workloads 30 times on each version while recording energy use.
 
-![Line chart of energy per test run for the monolith and microservice versions, with large spikes and no clear pattern](../../assets/projects/masters-thesis/thesis-initial-noise.png)
+<Chart id="thesis-initial-noise" />
 
 _The first experiment: energy per run jumped around so much that no conclusion was safe._
 
@@ -57,7 +57,7 @@ I then ran the refined experiment on TicketMonster and on a second app, PetClini
 
 ## What I found
 
-![Chart comparing the initial and refined experiments; the refined lines are almost flat](../../assets/projects/masters-thesis/thesis-initial-vs-refined.png)
+<Chart id="thesis-initial-vs-refined" />
 
 _Same test, before and after: the refined method is far more stable._
 

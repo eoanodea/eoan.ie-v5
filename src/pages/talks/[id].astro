@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import Base from "~/layouts/Base.astro";
 import Cover from "~/components/Cover.astro";
+import { COVER_HEIGHT, COVER_RATIO, COVER_WIDTH, coverAlt } from "~/lib/talk-cover";
 import { getProjects, getPublications, getTalks, getThemes, type Talk } from "~/lib/content";
 
 export async function getStaticPaths(): Promise<
@@ -33,8 +34,8 @@ const kindLabel = data.kind.replace("-", " ");
 <Base
   title={data.title}
   description={`${data.title}, ${data.event}, ${data.city}`}
-  image={data.image}
-  imageAlt={data.imageAlt}
+  imageUrl={`/talks/${talk.id}/cover.png`}
+  imageAlt={coverAlt(data)}
   type="article"
 >
   <article>
@@ -49,7 +50,14 @@ const kindLabel = data.kind.replace("-", " ");
       </p>
     </header>
 
-    <Cover image={data.image} alt={data.imageAlt} label={data.event} eager />
+    <Cover
+      src={`/talks/${talk.id}/cover.png`}
+      srcSize={{ width: COVER_WIDTH, height: COVER_HEIGHT }}
+      alt={coverAlt(data)}
+      label={data.event}
+      ratio={COVER_RATIO}
+      eager
+    />
 
     <div class="layout">
       <aside>

@@ -1,0 +1,541 @@
+---
+/**
+ * A results chart on a project page, drawn from the numbers in src/data/charts.ts.
+ * Bars and dot plots are HTML and CSS so their text stays sharp and wraps on small screens;
+ * line charts are inline SVG. Each chart carries its own data table, so the numbers are
+ * readable without the picture. The only animation is a one-time draw-in when the figure
+ * scrolls into view, gated by html.motion like the other entrance animations.
+ */
+import { charts } from "~/data/charts";
+import { chartTable, pct, type Chart } from "~/lib/charts";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const chart: Chart | undefined = charts[id];
+if (chart === undefined) throw new Error(`Unknown chart id "${id}"`);
+
+const table = chartTable(chart);
+
+// Line charts: a fixed coordinate box; the SVG stretches to the column and strokes don't scale.
+const W = 600;
+const H = 260;
+const lineX = (i: number, n: number): string => (n <= 1 ? 0 : (i / (n - 1)) * W).toFixed(1);
+const lineY = (v: number, max: number): string => (H - (Math.min(v, max) / max) * H).toFixed(1);
+
+const dotsGroups =
+  chart.kind === "dots"
+    ? chart.rows.reduce<{ group: string | undefined; rows: typeof chart.rows }[]>((acc, row) => {
+        const last = acc.at(-1);
+        if (last !== undefined && last.group === row.group) last.rows.push(row);
+        else acc.push({ group: row.group, rows: [row] });
+        return acc;
+      }, [])
+    : [];
+let mark = 0;
+const nextMark = (): string => String(mark++);
+/** A position along an axis as a CSS percentage. */
+const at = (value: number, max: number): string => `${pct(value, max).toFixed(2)}%`;
+---
+
+<figure class={`chart ${chart.kind}`} data-reveal role="group" aria-label={chart.summary}>
+  {chart.kind === "bars" &&
+    chart.groups.map((g) => (
+      <div class="bar-group">
+        {g.title && <p class="group-title">{g.title}</p>}
+        <ul aria-hidden="true">
+          {g.bars.map((b) => (
+            <li title={`${b.label}: ${b.display}`}>
+              <span class="label">{b.label}</span>
+              <span class="track">
+                <span class="bar" style={`width:${at(b.value, chart.max)};--i:${nextMark()}`} />
+                <span class="value">{b.display}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        {g.note && <p class="note">{g.note}</p>}
+      </div>
+    ))}
+
+  {chart.kind === "dots" && (
+    <>
+      <ul class="legend" aria-hidden="true">
+        {chart.legend.map((l) => (
+          <li>
+            <span class={`key ${l.style}`} />
+            {l.label}
+          </li>
+        ))}
+      </ul>
+      <div class="dot-plot" aria-hidden="true">
+        {dotsGroups.map((g) => (
+          <div class="dot-group">
+            {g.group && <p class="group-title">{g.group}</p>}
+            {g.rows.map((row) => {
+              const vals = chart.series.flatMap((s) => {
+                const v = row.values[s.id];
+                return v === undefined ? [] : [v];
+              });
+              const lo = Math.min(...vals);
+              const hi = Math.max(...vals);
+              const i = nextMark();
+              return (
+                <div class="dot-row">
+                  <span class="label">
+                    {row.label}
+                    {row.note && <span class="row-note">{row.note}</span>}
+                  </span>
+                  <span class="track" style={`--i:${i}`}>
+                    {chart.ticks.map((t) => (
+                      <span class="grid" style={`left:${at(t, chart.max)}`} />
+                    ))}
+                    {chart.range && (
+                      <span
+                        class="range"
+                        style={`left:${at(lo, chart.max)};width:${at(hi - lo, chart.max)}`}
+                      />
+                    )}
+                    {chart.series.map((s) => {
+                      const v = row.values[s.id];
+                      return (
+                        v !== undefined && (
+                          <span
+                            class={`dot ${s.style}`}
+                            style={`left:${at(v, chart.max)}`}
+                            title={`${s.label}: ${v.toFixed(chart.digits)}`}
+                          />
+                        )
+                      );
+                    })}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+        <div class="dot-row axis">
+          <span class="label" />
+          <span class="track">
+            {chart.ticks.map((t) => (
+              <span class="tick" style={`left:${at(t, chart.max)}`}>
+                {t}
+              </span>
+            ))}
+          </span>
+        </div>
+        <div class="dot-row">
+          <span class="label" />
+          <span class="axis-title">{chart.axis}</span>
+        </div>
+      </div>
+    </>
+  )}
+
+  {chart.kind === "lines" && (
+    <>
+      <ul class="legend" aria-hidden="true">
+        {chart.series.map((s) => (
+          <li>
+            <span class={`key line ${s.style}${s.faint ? " faint" : ""}`} />
+            {s.label}
+          </li>
+        ))}
+      </ul>
+      <div class="line-plot" aria-hidden="true">
+        <span class="y-title">{chart.yLabel}</span>
+        <div class="plot">
+          {chart.yTicks.map((t) => (
+            <span class="y-tick" style={`bottom:${at(t, chart.yMax)}`}>
+              {t.toLocaleString("en-IE")}
+            </span>
+          ))}
+          {chart.xTicks.map((t) => (
+            <span class="x-tick" style={`left:${at(chart.x.indexOf(t), chart.x.length - 1)}`}>
+              {t}
+            </span>
+          ))}
+          <svg
+            viewBox={`0 0 ${String(W)} ${String(H)}`}
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            {chart.yTicks.map((t) => (
+              <line
+                class="grid"
+                x1="0"
+                x2={W}
+                y1={lineY(t, chart.yMax)}
+                y2={lineY(t, chart.yMax)}
+              />
+            ))}
+            {chart.series.map((s) => {
+              const pts = s.values.map(
+                (v, i) => `${lineX(i, s.values.length)},${lineY(v, chart.yMax)}`,
+              );
+              return (
+                <g class={`series ${s.style}${s.faint ? " faint" : ""}`}>
+                  <polyline points={pts.join(" ")} />
+                  {s.values.map((v, i) => (
+                    <path class="pt" d={`M${pts[i] ?? ""}h0`}>
+                      <title>{`${s.label}, ${chart.xLabel.toLowerCase()} ${String(chart.x[i])}: ${v.toFixed(chart.digits)} ${chart.unit}`}</title>
+                    </path>
+                  ))}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <span class="x-title">{chart.xLabel}</span>
+      </div>
+    </>
+  )}
+
+  <figcaption class="source">
+    <details>
+      <summary>Show the numbers</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {table.head.map((h) => (
+                <th scope="col">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr>{r.map((c, i) => (i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>))}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <span class="from">Source: {chart.source}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .chart {
+    --c-ours: var(--accent);
+    --c-base: var(--ink);
+    --c-alt: #c47f12;
+    --c-track: var(--mint);
+    --c-grid: var(--line);
+    margin: 32px 0 8px;
+    padding: 24px;
+    background: var(--surface);
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .group-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .bar-group + .bar-group,
+  .dot-group + .dot-group {
+    margin-top: 20px;
+  }
+  .note {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Bars */
+  .bars ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(0, 15em) 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 3px 0;
+  }
+  .bars .label {
+    color: var(--ink-2);
+  }
+  .bars .track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .bar {
+    flex: none;
+    height: 14px;
+    min-width: 2px;
+    background: var(--c-ours);
+    border-radius: 0 4px 4px 0;
+    transform-origin: left center;
+  }
+  .value {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    color: var(--ink-2);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .key {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 2px solid var(--c);
+  }
+  .key.line {
+    width: 20px;
+    height: 0;
+    border-radius: 0;
+    border-width: 2px 0 0;
+  }
+  .key.faint {
+    opacity: 0.45;
+  }
+
+  .ours {
+    --c: var(--c-ours);
+  }
+  .base {
+    --c: var(--c-base);
+  }
+  .alt {
+    --c: var(--c-alt);
+  }
+  .ref {
+    --c: var(--c-base);
+  }
+  .key.ref,
+  .dot.ref {
+    background: var(--surface);
+  }
+
+  /* Dot plot */
+  .dot-row {
+    display: grid;
+    grid-template-columns: minmax(0, 15em) 1fr;
+    gap: 2px 12px;
+    align-items: center;
+    min-height: 28px;
+  }
+  .dot-row .label {
+    color: var(--ink-2);
+  }
+  .row-note {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dot-row .track {
+    position: relative;
+    height: 28px;
+    margin: 0 7px;
+  }
+  .grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--c-grid);
+  }
+  .range {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--c-grid);
+  }
+  .dot {
+    position: absolute;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    margin: -6.5px 0 0 -6.5px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 2px solid var(--c);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .dot.base {
+    z-index: 1;
+  }
+  .axis .track {
+    height: 20px;
+  }
+  .tick {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .axis-title,
+  .x-title,
+  .y-title {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Line chart */
+  .line-plot {
+    display: grid;
+    gap: 6px;
+  }
+  .plot {
+    position: relative;
+    margin: 4px 0 20px 40px;
+    height: clamp(180px, 40vw, 260px);
+  }
+  .plot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .y-tick,
+  .x-tick {
+    position: absolute;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .y-tick {
+    right: calc(100% + 8px);
+    transform: translateY(50%);
+  }
+  .x-tick {
+    top: calc(100% + 4px);
+    transform: translateX(-50%);
+  }
+  .x-title {
+    padding-left: 40px;
+  }
+  svg .grid {
+    stroke: var(--c-grid);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  svg .series {
+    stroke: var(--c);
+    fill: none;
+  }
+  svg polyline {
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  svg .pt {
+    stroke-width: 6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  svg .faint {
+    opacity: 0.45;
+  }
+
+  /* Data table and source */
+  .source {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .source summary {
+    cursor: pointer;
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .from {
+    display: block;
+    margin-top: 6px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 420px;
+    margin-top: 8px;
+  }
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  th,
+  td {
+    padding: 4px 12px 4px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 400;
+  }
+
+  @media (max-width: 560px) {
+    .chart {
+      padding: 16px;
+    }
+    .bars li,
+    .dot-row {
+      grid-template-columns: 1fr;
+    }
+    .dot-row .label:empty {
+      display: none;
+    }
+  }
+
+  /* Draw-in: bars grow, dots pop in, lines wipe left to right. Only under html.motion. */
+  :global(.motion) .bar {
+    transition: transform 700ms var(--ease-out) calc(200ms + var(--i, 0) * 30ms);
+  }
+  :global(.motion) .chart:not(:global(.revealed)) .bar {
+    transform: scaleX(0);
+  }
+  :global(.motion) .dot,
+  :global(.motion) .range {
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+    transition-delay: calc(200ms + var(--i, 0) * 40ms);
+  }
+  :global(.motion) .chart:not(:global(.revealed)) .dot,
+  :global(.motion) .chart:not(:global(.revealed)) .range {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  :global(.motion) .plot svg {
+    transition: clip-path 1100ms var(--ease-out) 250ms;
+  }
+  :global(.motion) .chart:not(:global(.revealed)) .plot svg {
+    clip-path: inset(-10px 100% -10px 0);
+  }
+  :global(.motion) .chart.revealed .plot svg,
+  :global(.motion) .chart:global(.revealed) .plot svg {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+</style>

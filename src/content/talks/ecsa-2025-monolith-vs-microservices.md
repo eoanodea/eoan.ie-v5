@@ -8,8 +8,6 @@ kind: conference
 audience: academic
 themes: [architecture-decisions]
 publications: ["10.1007/978-3-032-02138-0_17"]
-image: ./ecsa-2025-monolith-vs-microservices-cover.jpg
-imageAlt: "Motivation slide: a light bulb showing ICT greenhouse gas emissions, the microservices market and EU sustainability reporting rules"
 projects: [monolith-vs-microservices, masters-thesis]
 ---
 

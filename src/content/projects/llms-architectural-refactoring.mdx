@@ -47,9 +47,9 @@ Large codebases do not fit into a single prompt, so the code is first summarised
 
 ## What we found
 
-![Radar chart comparing the average LLM result, the ground truth and four traditional tools across five quality metrics](../../assets/projects/llms-architectural-refactoring/llm-radar.png)
+<Chart id="llm-vs-tools" />
 
-_LLMs (red) against the human-made reference (grey) and traditional tools (dashed)._
+_Mean scores for LLM decompositions, four traditional tools and the human-made reference architecture._
 
 - **Cleaner structure:** LLM designs scored 22.7 points higher on avoiding circular dependencies between services.
 - **Further from reality:** traditional tools were 24.1 points closer to the actual human-designed split, and better on team alignment and domain boundaries.

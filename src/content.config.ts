@@ -106,25 +106,21 @@ const projects = defineCollection({
 
 const talks = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "src/content/talks" }),
-  schema: ({ image }) =>
-    z
-      .object({
-        title: z.string(),
-        event: z.string(),
-        eventUrl: z.url().optional(),
-        date: z.coerce.date(),
-        city: z.string(),
-        kind: z.enum(["keynote", "invited", "conference", "panel", "workshop", "guest-lecture"]),
-        audience: z.enum(["academic", "industry", "mixed"]).optional(),
-        slides: z.url().optional(),
-        video: z.url().optional(),
-        themes,
-        publications: z.array(doi).default([]),
-        projects: z.array(reference("projects")).default([]),
-        draft: z.boolean().default(false),
-        ...cover(image),
-      })
-      .refine(altRequired, altMessage),
+  schema: z.object({
+    title: z.string(),
+    event: z.string(),
+    eventUrl: z.url().optional(),
+    date: z.coerce.date(),
+    city: z.string(),
+    kind: z.enum(["keynote", "invited", "conference", "panel", "workshop", "guest-lecture"]),
+    audience: z.enum(["academic", "industry", "mixed"]).optional(),
+    slides: z.url().optional(),
+    video: z.url().optional(),
+    themes,
+    publications: z.array(doi).default([]),
+    projects: z.array(reference("projects")).default([]),
+    draft: z.boolean().default(false),
+  }),
 });
 
 const courses = defineCollection({

@@ -1,6 +1,7 @@
 ---
 import Base from "~/layouts/Base.astro";
 import Cover from "~/components/Cover.astro";
+import { COVER_HEIGHT, COVER_RATIO, COVER_WIDTH } from "~/lib/talk-cover";
 import { getTalks, isUpcoming, type Talk } from "~/lib/content";
 
 const talks = await getTalks();
@@ -31,11 +32,10 @@ const sections: { heading: string | undefined; items: Talk[] }[] = [
             <li>
               <a class="talk" href={`/talks/${t.id}/`}>
                 <Cover
-                  image={t.data.image}
-                  alt={t.data.imageAlt}
+                  src={`/talks/${t.id}/cover.png`}
+                  srcSize={{ width: COVER_WIDTH, height: COVER_HEIGHT }}
                   label={t.data.event}
-                  width={320}
-                  ratio="4 / 3"
+                  ratio={COVER_RATIO}
                 />
                 <span>
                   <strong>{t.data.title}</strong>
@@ -54,7 +54,7 @@ const sections: { heading: string | undefined; items: Talk[] }[] = [
 <style>
   .talk {
     display: grid;
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: 200px 1fr;
     gap: 20px;
     align-items: center;
     color: inherit;
@@ -75,7 +75,7 @@ const sections: { heading: string | undefined; items: Talk[] }[] = [
   }
   @media (max-width: 520px) {
     .talk {
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 120px 1fr;
       gap: 14px;
     }
   }
