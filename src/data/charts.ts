@@ -312,4 +312,60 @@ export const charts: Record<string, Chart> = {
       },
     ],
   },
+
+  "energybench-agreement": {
+    kind: "dots",
+    summary:
+      "For OTel Demo all three tracked the wall meter equally (ρ = 0.91); for Train Ticket they were moderate (0.70–0.75); for Social Network telemetry-based attribution (0.73) tracked the meter far better than CPU-proportional attribution (0.33) or CPU usage (0.36).",
+    source:
+      "Table III in the paper: Spearman's ρ between wall-meter net energy and each method's total, 45 runs per app.",
+    max: 1,
+    axis: "Spearman's ρ with the wall meter (1 = perfect match)",
+    rowLabel: "App",
+    ticks: [0, 0.25, 0.5, 0.75, 1],
+    series: [
+      { id: "m1", label: "Telemetry-based (Kepler)", style: "alt" },
+      { id: "m2", label: "CPU-proportional", style: "ours" },
+      { id: "cpu", label: "CPU usage (reference)", style: "ref" },
+    ],
+    legend: [
+      { label: "Telemetry-based (Kepler)", style: "alt" },
+      { label: "CPU-proportional", style: "ours" },
+      { label: "CPU usage alone", style: "ref" },
+    ],
+    digits: 2,
+    rows: [
+      {
+        label: "OTel Demo (22 services)",
+        values: { m1: 0.91, m2: 0.91, cpu: 0.91 },
+      },
+      {
+        label: "Social Network (27 services)",
+        values: { m1: 0.73, m2: 0.33, cpu: 0.36 },
+      },
+      {
+        label: "Train Ticket (64 services)",
+        values: { m1: 0.75, m2: 0.7, cpu: 0.74 },
+      },
+    ],
+  },
+
+  "energybench-travel2-share": {
+    kind: "bars",
+    summary:
+      "The share of Train Ticket's energy attributed to ts-travel2-service grew from 11% in v0.0.4 to 13% in v0.2.0 and 17% in v1.0.0 at medium load.",
+    source:
+      "Section VII-D and Figure 5 in the paper: median share of CPU-proportional attributed energy, medium workload, five runs per release.",
+    max: 20,
+    valueLabel: "Share of attributed energy",
+    groups: [
+      {
+        bars: [
+          { label: "v0.0.4", value: 11, display: "11%" },
+          { label: "v0.2.0", value: 13, display: "13%" },
+          { label: "v1.0.0", value: 17, display: "17%" },
+        ],
+      },
+    ],
+  },
 };

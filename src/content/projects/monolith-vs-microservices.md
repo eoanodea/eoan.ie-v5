@@ -21,6 +21,8 @@ related:
     relation: Started as
   - project: llms-architectural-refactoring
     relation: See also
+  - project: energybenchms
+    relation: See also
 faq:
   - q: Are microservices more energy efficient than monoliths?
     a: In our experiment, microservice versions used about 5% less energy on average, and 8 to 9% less under heavy load. Under light load there was no meaningful difference. This was two Java apps in a controlled lab, so treat it as evidence, not a rule.

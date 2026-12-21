@@ -20,6 +20,8 @@ related:
     relation: First step
   - project: green-microservices-survey
     relation: Also from the PhD
+  - project: energybenchms
+    relation: Also from the PhD
 faq:
   - q: What is a green anti-pattern?
     a: A recurring design or coding habit that wastes energy, for example services that talk to each other far more than they need to. The idea is to catalogue them so they can be spotted and fixed like any other code smell.

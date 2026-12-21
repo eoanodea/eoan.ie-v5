@@ -1,0 +1,82 @@
+---
+title: Which microservice is using the energy?
+summary: A power meter tells you what a whole system uses, not which service uses it. We split measured energy across services in three benchmark apps and checked the result against a wall meter. Accepted at ICSA 2027.
+status: peer-reviewed
+date: "2026-12"
+start: "2026"
+end: "2026"
+role: Lead author
+links:
+  repo: https://github.com/eoanodea/EnergyBenchMS
+themes: [measuring-energy]
+keywords:
+  - microservice energy consumption per service
+  - service-level energy attribution
+  - Kubernetes energy measurement
+  - Kepler energy
+  - energy per request
+  - ICSA 2027
+related:
+  - project: phd-plan
+    relation: Part of
+  - project: energy-efficiency-slr
+    relation: See also
+  - project: monolith-vs-microservices
+    relation: See also
+faq:
+  - q: What is service-level energy attribution?
+    a: Estimating how much of a system's measured energy each individual service is responsible for. Services can't be metered one by one, so the total is shared out using runtime data, such as each service's CPU time or the per-container figures from the Kepler monitoring tool.
+  - q: Can I just split energy between services by CPU usage?
+    a: Often, but check first. Splitting by CPU tracked a wall meter well for two of our three apps. For the third, which is dominated by databases and request routing, it agreed poorly with the meter and reported a difference between releases that the meter did not see.
+  - q: Why does energy per request drop under heavier load?
+    a: A server uses a fair amount of power just being on, and that fixed cost gets spread over more requests as load rises. So energy per request only compares fairly at the same load. Under overload it can also drop because requests time out and are never finished.
+---
+
+## In short
+
+- A power meter tells you how much energy a whole system uses, but not which of its services is using it. That makes it hard to know where to optimise.
+- We split measured energy across services in two ways, on three open-source microservice apps with 22 to 64 services, three releases each and three load levels, and checked both against a wall power meter.
+- Both ways agreed on which services use the most. Splitting by CPU time worked for two apps, but for the third it reported a change between releases that the meter did not see.
+
+## The problem
+
+Microservice apps change all the time, and each release can shift work between services. A meter on the server only sees the total. In one of the apps we studied, Train Ticket, the total barely moved between two releases (up 3%), yet one service's share of the energy grew from 13% to 17%, which means the rest used less. The total can't tell that apart from every service changing a little, or say which service is worth optimising.
+
+## What we did
+
+We built a controller, EnergyBenchMS, that deploys an app on Kubernetes, drives it with a fixed load, and collects energy and runtime data from each run. Every run happened on a dedicated workstation, with a plug-in wall meter between the machine and the mains as the reference.
+
+We compared two ways of splitting energy across services:
+
+- **Telemetry-based:** add up the per-container energy that Kepler, a Kubernetes energy tool, reports for each service.
+- **CPU-proportional:** take the total and share it out by how much CPU time each service used.
+
+We ran four benchmark apps, three releases each, at low, medium and high load, five times per setup: 180 runs. One app rejected every request in every run, so the analysis uses the 135 valid runs from the other three (OTel Demo, Social Network and Train Ticket).
+
+## What we found
+
+<Chart id="energybench-agreement" />
+
+_How closely each method's total followed the wall meter across the 45 runs of each app (Spearman's ρ, 1 is a perfect match). CPU usage alone is shown for reference._
+
+- The telemetry-based method only accounted for part of the energy: a median of 60% for Train Ticket, 46% for OTel Demo and 9% for Social Network. The CPU-proportional method accounts for all of it by design.
+- For OTel Demo all three tracked the meter equally well (ρ = 0.91). For Train Ticket they were moderate (0.70 to 0.75). For Social Network the telemetry-based method did much better (0.73) than CPU splitting (0.33).
+- CPU-proportional totals followed plain CPU usage almost exactly (ρ = 0.95 to 0.96), so where they worked, CPU usage alone would have told you as much.
+- At service level the two methods ranked services alike and picked the same top service in 96%, 67% and 89% of runs.
+- Energy per request fell as load rose, in every app and release: by about 50% from low to high load for OTel Demo and about 80% for Social Network. In Train Ticket, 6 to 28% of requests failed at medium and high load, so part of that drop is unfinished work, not efficiency.
+
+<Chart id="energybench-travel2-share" />
+
+_Share of Train Ticket's attributed energy used by its largest service, ts-travel2-service, at medium load (median of five runs per release)._
+
+- In Train Ticket, the largest service grew from 11% to 13% to 17% of the energy across three releases, a shift the total hid.
+- OTel Demo showed no detectable change between releases, even though new services were added.
+- In Social Network, CPU splitting said the newest release used more energy than the older ones, but the meter saw no difference. Given how poorly CPU splitting tracked the meter for that app, the difference is more likely an artefact of the method than a real change.
+
+## Why it matters
+
+Architects make decisions about services, not whole systems. Splitting energy by service shows which services dominate and when a release moves energy around inside the system without changing the total. But the split is an estimate: it should be checked against a real measurement before anyone optimises based on it. For apps whose energy is mostly CPU, CPU metrics already give most of the picture. For tool builders, the main barrier was matching containers to services reliably, more than the energy model itself.
+
+## Limits
+
+Three benchmark apps on one workstation, which won't behave exactly like industrial systems or the cloud. Each comparison had only five runs per group, so a missing difference means "not detectable", not "absent". Releases ran on different days and load levels were not randomised. Neither method assigns network or storage energy explicitly, and the fixed load didn't reproduce each benchmark's full mix of requests.
