@@ -137,9 +137,7 @@ const personJsonLd =
   <body>
     <div class="header-bar">
       <header class="container site-header" data-header>
-        <a href="/" class="wordmark">
-          eoan.
-        </a>
+        <a href="/" class="wordmark">eoan<span class="wordmark-dot">.</span></a>
         <button
           type="button"
           class="menu-toggle"
@@ -299,6 +297,9 @@ const personJsonLd =
     font-size: 22px;
     color: var(--ink);
     text-decoration: none;
+  }
+  .wordmark-dot {
+    color: var(--accent);
   }
   nav {
     display: flex;
